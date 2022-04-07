@@ -6,7 +6,7 @@ library(lubridate)
 library(dplyr)
 library(suncalc)
 
-setwd('G:/Analysis/Explosion Parameters/2022-01-27')
+setwd('F:/Analysis/Explosion Parameters/2022-01-27')
 EXFiles<-dir(pattern="Explosions.rda")
 
 EXDF<-data.frame()
@@ -48,21 +48,24 @@ for(d in 1:nrow(SunTimes)){
 ####################
 Hourly<-EXDF %>%
   group_by(Site,Date,Hour)%>%
-  summarise(HourCount=n(),cumSELhour = 10*log10(sum(10^(SELtime/10))))
+  summarise(HourCount=n(), cumSELhour = 10*log10(sum(10^(SELtime/10))))
 
-cumSELhour<-Hourly
+SELcumHour<-Hourly %>%
+  group_by(Site) %>%
+  summarize(SELcumHour = paste0(round(median(cumSELhour)),' ','(',round(max(cumSELhour)),')'))
 
 Hourly<-Hourly %>%
-  summarise(MaxPerHour=max(HourCount))%>%
   group_by(Site) %>%
-  summarise(MPH = max(MaxPerHour))
+  summarise(MPH = max(HourCount))
 
 Daily<-EXDF %>%
   group_by(Site,Date) %>%
   summarise(DayCount = n(),
             cumSELday = 10*log10(sum(10^(SELtime/10))))
 
-cumSELday<-Daily
+SELcumDay<-Daily %>%
+  group_by(Site) %>%
+  summarize(SELcumDay = paste0(round(median(cumSELday)),' ','(',round(max(cumSELday)),')'))
 
 Daily<-Daily %>%
   summarise(TotalEX = sum(DayCount),
@@ -79,12 +82,19 @@ Overall<-EXDF %>%
     Peak = paste(round(median(PeakFreq)),' ','(', round(max(PeakFreq)),')',sep=""),
     Dur =  paste(1000*round(median(Dur90),3),' ','(', 1000*round(max(Dur90),3),')',sep=""))
 
+
 FinalTable<-merge(Daily,Hourly,by="Site")
 FinalTable<-merge(FinalTable,Overall,by="Site")
+FinalTable<-merge(FinalTable,SELcumHour,by="Site")
+FinalTable<-merge(FinalTable,SELcumDay,by="Site")
+
+FinalTable <-FinalTable %>% 
+  relocate(SELcumHour,.after=SELhf) %>%
+  relocate(SELcumDay,.after=SELcumHour)
 
 ColHeaders <-c('Site','N=','EPD','Daily Max','Hourly Max','% Night',
-               'P0-pk','SEL',
-               'SELHF','Peak Freq','Dur')
+               'P0-pk','SEL','SELHF','SELcumHour','SELcumDay',
+               'Peak Freq','Dur')
 
 setwd('F:/Analysis/Explosion Parameters')
 tab_df(FinalTable,alternate.rows=T,
@@ -95,13 +105,20 @@ tab_df(FinalTable,alternate.rows=T,
        The median and maximum (in parentheses) zero-to-peak sound pressure level 
        (P0-pk, units=), sound exposure level (SEL, units=),
        HF-weighted sound exposure level (SELHF, units=),
+       hourly and daily cumulative sound exposure level (cSELhour & cSELday, units=),
        peak frequency (Peak Freq, units=Hz), and duration (Dur, units=milliseconds). ",
        col.header=ColHeaders,
-       file = "ExplosionTable_Jan22.doc")
+       file = "ExplosionTable_Apr07.doc")
 
 #Plot with unweighted SEL threshold for TTS from Lucke et al 2009 
 ggplot(EXDF,aes(Date,SELtime))+geom_point(aes(color=Site))+geom_hline(yintercept=164,color="red")
 
+cumSELhour$DateTime<-as.POSIXct(paste(cumSELhour$Date,cumSELhour$Hour,format='%Y-%m-%d %H',tz="UTC"))
+
+ggplot(cumSELhour,aes(DateTime,cumSELhour))+geom_point(aes(color=Site))+
+  geom_hline(yintercept=164,color="red")
+ggplot(cumSELday,aes(Date,cumSELday))+geom_point(aes(color=Site))+
+  geom_hline(yintercept=164,color="red")
 
 #Compare sites
 SBDP<-filter(EXDF,Site %in% c('SB','DP'))
