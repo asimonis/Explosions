@@ -63,8 +63,8 @@ EXDays$EXPres2DaysAgo<-EXDays$NightCount+2
 DF$EXPresYesterday<- ifelse(DF$NightCount %in% c(EXDays$EXPresYesterday),1,0)
 DF$EXPres2DaysAgo<- ifelse(DF$NightCount %in% c(EXDays$EXPres2DaysAgo),1,0)
 
-#Only include observations where explosions occured in previous 8 hours
-DF<-filter(DF,MinSinceEX<(8*60))
+#Set maximum cap on MinSinceEX to 8 hours
+DF$MinSinceEX<-ifelse(DF$MinSinceEX>(8*60),8*60,DF$MinSinceEX)
 
 
 #RANDOM FOREST
@@ -77,49 +77,55 @@ response[absent] <- "Absent"
 
 DF.new <- DF[c(absent,high),]
 
-#include.covars <- which(names(DF)%in%
-#                          c('PPprevHour','LIllum','Hour',
-#                            'EXPres2DaysAgo','EXPresYesterday','EXsum10',
-#                            'MinSinceEX','EXcumsumNight',
-#                            'BB_16000.48000','BBbestMaxHour',
-#                            'SELcum','ImpMax'))
+covariate.list<-list(c('LIllum','Hour'),
+                     c('BBbestMaxHour','BB_16000.48000'),
+                     c('EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
+                     c('LIllum','Hour','BBbestMaxHour','BB_16000.48000'),
+                     c('LIllum','Hour','EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
+                     c('LIllum','Hour','BBbestMaxHour','BB_16000.48000','EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
+                     c('BBbestMaxHour','BB_16000.48000','EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
+                     c('LIllum','MinAfterSunset'))
 
-include.covars <- which(names(DF.new)%in%
-                          c('MinAfterSunset', 'BBbestMaxHour',
-                            'EXsum10', 'BB_16000.48000', 
-                            'MinSinceEX','EXcumsumNight',
-                            'SELcum','ImpMax','LIllum'))
 
-string.covars.used <- paste(names(DF.new)[include.covars], " + ", collapse="")
+tictoc::tic()
+for(c in 1:length(covariate.list)){
 
-DF.model <- na.omit(DF.new)
-DF.model$PPM[DF.model$PPM==0]="PPM=0"
-DF.model$PPM[DF.model$PPM==10]="PPM=10"
-DF.model$PPM <- as.factor(DF.model$PPM)
+  include.covars <- which(names(DF.new)%in%
+                            covariate.list[[c]])
 
-# create balanced sample sizes of response for tree construction to avoid biases associated with imbalanced data
-sampsize <- balancedSampsize(DF.model$PPM)
-
-## set seed for reproducibality
-
-set.seed(123)
-
-## create balanced sample size random forest model
-RF.model.PA <- rfPermute(DF.model$PPM ~ ., DF.model[,include.covars], ntree=1000)
-RF.model.PA
-## Variables used:
-string.covars.used
-
-beep()
-
-setwd(savedir)
-pdf(paste(Dep," Seal_Bombs_EXNightOnly ", string.covars.used, ".pdf", sep=""), width=14, height=10)
-plotImportance(RF.model.PA)
-plotTrace(RF.model.PA)
-plotImpPreds(RF.model.PA, DF.model, "PPM")
-plotPredictedProbs(RF.model.PA)
-dev.off()
-
-print(classPriors(RF.model.PA, sampsize=sampsize))
-
-save.image(paste(Dep," Seal_Bombs_EXNightOnly ", string.covars.used, ".RData", sep=""))
+  string.covars.used <- paste0(names(DF.new)[include.covars], sep="+", collapse="")
+  
+  DF.model <- na.omit(DF.new)
+  DF.model$PPM[DF.model$PPM==0]="PPM=0"
+  DF.model$PPM[DF.model$PPM==10]="PPM=10"
+  DF.model$PPM <- as.factor(DF.model$PPM)
+  
+  # create balanced sample sizes of response for tree construction to avoid biases associated with imbalanced data
+  sampsize <- balancedSampsize(DF.model$PPM)
+  
+  ## set seed for reproducibality
+  
+  set.seed(123)
+  
+  ## create balanced sample size random forest model
+  RF.model.PA <- rfPermute(DF.model$PPM ~ ., DF.model[,include.covars], ntree=1000)
+  # RF.model.PA
+  
+  # ## Variables used:
+  # string.covars.used
+  
+  # beep()
+  
+  pdf(paste("SB_",string.covars.used,".pdf"), width=14, height=10)
+  plotImportance(RF.model.PA)
+  plotTrace(RF.model.PA)
+  plotImpPreds(RF.model.PA, DF.model, "PPM")
+  plotPredictedProbs(RF.model.PA)
+  dev.off()
+  
+  # print(classPriors(RF.model.PA, sampsize=sampsize))
+  write.csv(confusionMatrix(RF.model.PA),file=paste("SB_", string.covars.used, ".csv", sep=""))
+  save.image(paste("SB_", string.covars.used, ".RData", sep=""))
+  
+}
+tictoc::toc()
