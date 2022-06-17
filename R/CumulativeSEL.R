@@ -8,14 +8,14 @@ library(lubridate)
 library(ggplot2)
 
 #Load model dataframe with porpoise presence
-load('E:/Analysis/Full Dataframes/DP_SB_Dataframe.rda')
+load('F:/Analysis/Full Dataframes/DP_SB_Dataframe.rda')
 
 #Load Explosion Parameters with HF weighted SEL values
-load('E:/Analysis/Explosion Parameters/2022-01-27/DP01_Explosions.rda')
+load('F:/Analysis/Explosion Parameters/2022-01-27/DP01_Explosions.rda')
 DetDFdp<-DetDF
 DetDFdp$Site<-'DP'
 
-load('E:/Analysis/Explosion Parameters/2022-01-27/SB01_Explosions.rda')
+load('F:/Analysis/Explosion Parameters/2022-01-27/SB01_Explosions.rda')
 DetDFsb<-DetDF
 DetDFsb$Site<-"SB"
 DetDF<-rbind(DetDFdp,DetDFsb)
@@ -98,6 +98,15 @@ DayDF<-left_join(PorpDay,CumDay,by=c("Site","ExpP24")) %>%
   select(Site,PPDay,PPDayPres,ExpP24,SELcum24,SELcum24_HF,EXDaySum)%>%
   transform(PPlag1=dplyr::lag(PPDay,1))
 
+
+#Distance to TTS thresholds assuming spherical spreading (20logR)
+TTS_SEL = 164
+minSEL = min(DetDF$SELtime)
+DeltaDB = TTS_SEL - minSEL
+Range = 10^(DeltaDB/20)
+
+
+
 #Plots
 SELcumHour<-ggplot(CumHour,aes(SELcumHour,fill=Site))+geom_histogram()+
   facet_grid(Site~.)
@@ -162,6 +171,7 @@ AIC(DP1,DP1.1,DP2,DP3)
 #Model Plots
 #https://cran.r-project.org/web/packages/mgcViz/vignettes/mgcviz.html
 library(mgcViz)
+library(tidymv)
 
 b<-getViz(SB1)
 plot_smooths(SB1,SELcumHour_HF,transform=plogis)
