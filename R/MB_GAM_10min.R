@@ -27,6 +27,9 @@ SB$PPpres<-ifelse(SB$PPM>=7,1,0)
 SB$EXpres<-as.factor(SB$EXpres)
 SB$PPpres10<-dplyr::lag(SB$PPpres,1)
 SB$PPpres10<-as.factor(SB$PPpres10)
+SB$TtPres10<-dplyr::lag(SB$TtPres,1) #number of whistles in previous I10
+
+
 ################################################################################
 ##GAMS##
 
@@ -39,64 +42,86 @@ SB$PPpres10<-as.factor(SB$PPpres10)
 #nuisance variables only
 F1<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10)
 
+F1a<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+s(nWhistles10)+PPpres10)
+F1b<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+s(WhistlePres10)+PPpres10)
+
 F2<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-                             s(BB_16000.48000)) 
+                             s(BBbestMed10)) 
 
 F3<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
               +s(EXsum10,k=2))
 
 F4<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              s(BB_16000.48000)+s(EXsum10,k=2))
-##mixed model formulas
-F1mm<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc"))
-F2mm<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+ 
-              s(BB_16000.48000)) 
-F3mm<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+ 
-              +s(EXsum10,k=2))
-F4mm<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+ 
-              s(BB_16000.48000)+s(EXsum10,k=2))
+              s(BBbestMed10)+s(EXsum10,k=2))
 
 #Create Models
 M1<-gam(F1,family=binomial,data=SB,method = "REML",bs="ts")
+M1a<-gam(F1,family=binomial,data=SB,method = "REML",bs="ts")
+M1b<-gam(F1,family=binomial,data=SB,method = "REML",bs="ts")
 M2<-gam(F2,family=binomial,data=SB,method = "REML",bs="ts" )
 M3<-gam(F3,family=binomial,data=SB,method = "REML",bs="ts" )
 M4<-gam(F4,family=binomial,data=SB,method = "REML",bs="ts" )
-
-# #GAMM
-# correlation structure grouped by night
-M1mm<-gamm(F1mm,family=binomial,data=SB,method = "REML",correlation = corARMA(form=~1 | NightCount,p=2))
-M2mm<-gamm(F2mm,family=binomial,data=SB,method = "REML",correlation = corARMA(form=~1 | NightCount,p=2))
-M3mm<-gamm(F3mm,family=binomial,data=SB,method = "REML",correlation = corARMA(form=~1 | NightCount,p=2))
-M4mm<-gamm(F4mm,family=binomial,data=SB,method = "REML",correlation = corARMA(form=~1 | NightCount,p=2))
-beep()
-
-AIC(M1mm$lme,M2mm$lme,M3mm$lme,M4mm$lme)
-
-plot(M4mm$gam,trans=function(x)exp(x)/(1+exp(x)),se=1,shade=T,
-     pages=1,scale=T,all.terms=T,rug=TRUE,ylim=c(0,1))
-
+AIC(M1,M1a,M1b,M2,M3,M4)
 
 #PLOTS and Model Output
 #Save model smooths and summary to file 
 setwd(savedir)
 
-SB_GAMName<-paste(Dep,'_GAM_10min','.pdf',sep="")
-SB_GAMMName<-paste(Dep,'_GAMM_10min','.pdf',sep="")
-SB_TextName<-paste(Dep,'_10min','.txt',sep="")
+SB_GAMName<-paste(Dep,'_GAM_10min_',Sys.Date(),'.pdf',sep="")
+# SB_GAMMName<-paste(Dep,'_GAMM_10min','.pdf',sep="")
+SB_TextName<-paste(Dep,'_10min_',Sys.Date(),'.txt',sep="")
 
 pdf(SB_GAMName,10,10)
 plot(M1,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
 plot(M2,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
+plot(M3,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
+plot(M4,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
 dev.off()
 
-screenreg(list(M1,M2),single.row=TRUE,
-          custom.model.names=c('SB_nuisance','SB_all'),file="SB_GAM_summary.doc")
+screenreg(list(M1,M2,M3,M4),single.row=TRUE,custom.model.names=c('SB_nuisance','SB_noise','SB_explosions','SB_all'),file=paste0("SB_GAM_summary_",Sys.Date(),".doc"))
 
 
-pdf(SB_GAMMName, width=10, height=10,useDingbats=FALSE)
-plot(M3$gam,trans=function(x)exp(x)/(1+exp(x)),se=1,shade=T,
-     pages=1,scale=T,all.terms=T,rug=TRUE,ylim=c(-1,1))
+####
+Dep<-'DP'
+
+#Load dataframe  
+setwd(DFdir)
+load('DP_10min_dataframe.rda')
+
+#Only consider data from August and September
+DP<-filter(DP,Month %in% c(8,9))
+
+#Only consider nighttime data 
+DP<-filter(DP,Diel=="Night")
+
+#Define Porpoise Presence/Absence based on PPM 
+DP$PPpres<-ifelse(DP$PPM>=7,1,0)
+DP$EXpres<-as.factor(DP$EXpres)
+DP$PPpres10<-dplyr::lag(DP$PPpres,1)
+DP$PPpres10<-as.factor(DP$PPpres10)
+
+#Create Models
+M1dp<-gam(F1,family=binomial,data=DP,method = "REML",bs="ts")
+M2dp<-gam(F2,family=binomial,data=DP,method = "REML",bs="ts" )
+M3dp<-gam(F3,family=binomial,data=DP,method = "REML",bs="ts" )
+M4dp<-gam(F4,family=binomial,data=DP,method = "REML",bs="ts" )
+AIC(M1dp,M2dp,M3dp,M4dp)
+
+#PLOTS and Model Output
+#Save model smooths and summary to file 
+setwd(savedir)
+
+DP_GAMName<-paste(Dep,'_GAM_10min_',Sys.Date(),'.pdf',sep="")
+DP_TextName<-paste(Dep,'_10min_',Sys.Date(),'.txt',sep="")
+
+pdf(DP_GAMName,10,10)
+plot(M1dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
+plot(M2dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
+plot(M3dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
+plot(M3dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
 dev.off()
 
-summary(M3$gam)
+screenreg(list(M1dp,M2dp,M3dp,M4dp),single.row=TRUE,custom.model.names=c('DP_nuisance','DP_noise','DP_explosions','DP_all'),file=paste0("DP_GAM_summary_",Sys.Date(),".doc"))
+
+
 
