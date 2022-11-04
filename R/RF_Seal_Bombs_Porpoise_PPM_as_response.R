@@ -7,7 +7,7 @@ library(lubridate)
 
 #Random Forest based on presence of explosions last night, 2 nights ago, time since last explosion, cumulative explosions, broadband noise
 DFDir<-'G:/Analysis/Full Dataframes'
-savedir<-'G:/Analysis/Random Forest'
+savedir<-'G:/Analysis/Random Forest/MinutesAfterSunset/Site SB'
 
 setwd(DFDir)
 
@@ -24,9 +24,12 @@ DF<-filter(DF,Site==Dep)
 DF$SELcum<-ifelse(is.na(DF$SELcum),0,DF$SELcum)
 DF$ImpMax<-ifelse(is.na(DF$ImpMax),0,DF$ImpMax)
 
-#Define presence of porpoises over previous hour
+#Define presence of porpoises over previous hour, and previous 10 minutes
 rollsum_6<-tibbletime::rollify(sum,window=6)
 DF$PPprevHour<-ifelse(rollsum_6(dplyr::lag(DF$PPpres,1))>0,1,0)
+
+DF$PPpres10<-dplyr::lag(DF$PPpres,1)
+DF$PPpres10<-as.factor(DF$PPpres10)
 
 #Label nights and calculate cumulative sum of explosions over each night
 startdate = as.POSIXct("2019-08-1", tz="America/Los_Angeles")
@@ -63,13 +66,13 @@ EXDays$EXPres2DaysAgo<-EXDays$NightCount+2
 DF$EXPresYesterday<- ifelse(DF$NightCount %in% c(EXDays$EXPresYesterday),1,0)
 DF$EXPres2DaysAgo<- ifelse(DF$NightCount %in% c(EXDays$EXPres2DaysAgo),1,0)
 
-#Set maximum cap on MinSinceEX to 8 hours
-DF$MinSinceEX<-ifelse(DF$MinSinceEX>(8*60),8*60,DF$MinSinceEX)
+#Set maximum cap on MinSinceEX to 12 hours
+DF$MinSinceEX<-ifelse(DF$MinSinceEX>(12*60),12*60,DF$MinSinceEX)
 
-
+setwd(savedir)
 #RANDOM FOREST
 response <- DF$PPM
-high <- which(response==10)
+high <- which(response>=7)
 absent <- which(response==0)
 
 response[high] <- "Present"
@@ -77,12 +80,11 @@ response[absent] <- "Absent"
 
 DF.new <- DF[c(absent,high),]
 
-covariate.list<-list(c('LIllum','Hour'),
-                     c('BBbestMaxHour','BB_16000.48000'),
+covariate.list<-list(c('BBbestMaxHour','BB_16000.48000'),
                      c('EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
-                     c('LIllum','Hour','BBbestMaxHour','BB_16000.48000'),
-                     c('LIllum','Hour','EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
-                     c('LIllum','Hour','BBbestMaxHour','BB_16000.48000','EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
+                     c('LIllum','MinAfterSunset','BBbestMaxHour','BB_16000.48000'),
+                     c('LIllum','MinAfterSunset','EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
+                     c('LIllum','MinAfterSunset','BBbestMaxHour','BB_16000.48000','EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
                      c('BBbestMaxHour','BB_16000.48000','EXsum10','MinSinceEX','EXcumsumNight','SELcum','ImpMax'),
                      c('LIllum','MinAfterSunset'))
 
@@ -96,27 +98,27 @@ for(c in 1:length(covariate.list)){
   string.covars.used <- paste0(names(DF.new)[include.covars], sep="+", collapse="")
   
   DF.model <- na.omit(DF.new)
-  DF.model$PPM[DF.model$PPM==0]="PPM=0"
-  DF.model$PPM[DF.model$PPM==10]="PPM=10"
-  DF.model$PPM <- as.factor(DF.model$PPM)
+  DF.model$PPpres[DF.model$PPM==0]<-'absent'
+  DF.model$PPpres[DF.model$PPM>=5]<-'high'
+  DF.model$PPpres <- as.factor(DF.model$PPpres)
   
   # create balanced sample sizes of response for tree construction to avoid biases associated with imbalanced data
-  sampsize <- balancedSampsize(DF.model$PPM)
+  sampsize <- balancedSampsize(DF.model$PPpres)
   
   ## set seed for reproducibality
   
   set.seed(123)
   
   ## create balanced sample size random forest model
-  RF.model.PA <- rfPermute(DF.model$PPM ~ ., DF.model[,include.covars], ntree=1000)
-  # RF.model.PA
+  RF.model.PA <- rfPermute(DF.model$PPpres ~ ., DF.model[,include.covars], ntree=1000)
+  RF.model.PA
   
   # ## Variables used:
   # string.covars.used
   
-  # beep()
+   # beep()
   
-  pdf(paste("SB_",string.covars.used,".pdf"), width=14, height=10)
+  pdf(paste("DP_",string.covars.used,".pdf"), width=14, height=10)
   plotImportance(RF.model.PA)
   plotTrace(RF.model.PA)
   plotImpPreds(RF.model.PA, DF.model, "PPM")
@@ -124,8 +126,9 @@ for(c in 1:length(covariate.list)){
   dev.off()
   
   # print(classPriors(RF.model.PA, sampsize=sampsize))
-  write.csv(confusionMatrix(RF.model.PA),file=paste("SB_", string.covars.used, ".csv", sep=""))
-  save.image(paste("SB_", string.covars.used, ".RData", sep=""))
+  write.csv(confusionMatrix(RF.model.PA),file=paste("DP_", string.covars.used, ".csv", sep=""))
+  save.image(paste("DP_", string.covars.used, ".RData", sep=""))
   
 }
 tictoc::toc()
+beep()

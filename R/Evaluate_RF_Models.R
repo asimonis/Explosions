@@ -9,6 +9,10 @@ savedir<-'G:/Analysis/Random Forest/MinutesAfterSunset/Site SB'
 setwd(savedir)
 RFiles<-dir(pattern='.RData')
 
+details = file.info(RFiles)
+Ind<-which(details$mtime>as.POSIXct("2022-06-16"))
+RFiles<-RFiles[Ind]
+
 Model<-NA
 Covariates<-NA
 Accuracy_Presence<-NA
@@ -28,17 +32,22 @@ for(w in 1:length(RFiles)){
   
 }
 
-CovariateSummary<-c('Noise','Noise+Lunar','Lunar','Noise+Explosions','Noise+Explosions+Lunar','Explosions','Explosions+Lunar')
+# CovariateSummary<-c('Noise','Noise+Lunar','Lunar','Noise+Explosions','Noise+Explosions+Lunar','Explosions','Explosions+Lunar')
+CovariateSummary<-c('Time + Lunar + Noise + Explosions','Time + Lunar + Noise','Time + Lunar + Explosions','Time + Lunar')
+
 
 RF.results<-data.frame(Model,Covariates,CovariateSummary,
                        Accuracy_Presence,Accuracy_Absence,Accuracy_Overall)
 #SB
+# ggplot(RF.results,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
+#   geom_point()+geom_text(angle=45,nudge_x=1.5,nudge_y =3,size=3)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
+#   xlim(c(73,100))+ylim(c(0,100))+ggtitle('Time specified by MINUTES AFTER SUNSET')
 ggplot(RF.results,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
-  geom_point()+geom_text(angle=45,nudge_x=1.5,nudge_y =3,size=3)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
-  xlim(c(73,100))+ylim(c(0,100))+ggtitle('Time specified by MINUTES AFTER SUNSET')
+  geom_point()+geom_text(angle=45,nudge_x=0.1,nudge_y =0,size=3)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
+  xlim(c(80,88))+ylim(c(25,100))+ggtitle('Random Forest based on simplified parameters Seed=16')
       
 
- ggsave('SB_Plot_Model_Comparison_MinAfterSunset.jpeg')
+ ggsave('SB_Plot_Model_Comparison_Simplified.jpeg')
        
 # #DP
 # ggplot(RF.results,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+

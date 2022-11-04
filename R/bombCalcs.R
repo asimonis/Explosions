@@ -29,9 +29,13 @@ bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.020,bandpass_high_khz=
   PostPeak<-(winLen_sec-0.003)*sr
   peakInd<-which.max(abs(WaveFilt))
 
- # #Timeseries of 100 ms
-  Wave100ms<-WaveFilt[(peakInd-PrePeak+1):(peakInd+PostPeak)]
-
+  # #Timeseries of 100 ms
+  #If there's not enough time before peak, just use start of file
+  if(peakInd-PrePeak+1<1){
+    Wave100ms<-WaveFilt[1:PostPeak]   
+  }else{
+    Wave100ms<-WaveFilt[(peakInd-PrePeak+1):(peakInd+PostPeak)]
+  }
   
   #Duration defined ISO 18405 Underwater Acoustic 95% energy signal duration
   intE<-cumsum(WaveFilt[!is.na(WaveFilt)]^2)

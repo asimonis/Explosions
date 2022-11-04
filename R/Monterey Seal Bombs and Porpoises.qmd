@@ -1,0 +1,114 @@
+---
+title: "Monterey Bay Seal Bombs and Porpoises"
+author: "Anne Simonis"
+format: html
+editor: visual
+---
+
+## Sunset State Beach: Nighttime Porpoise Presence (August 2019)
+
+```{r}
+#| echo: false
+#| warning: false
+suppressMessages(library(mgcv))
+suppressMessages(library(dplyr))
+suppressMessages(library(texreg))
+suppressMessages(library(beepr))
+suppressMessages(library(RSQLite))
+suppressMessages(library(lubridate))
+
+################################################################################
+#Load and prepare data
+DFdir<-'C:/Users/anne.simonis.NMFS/Documents/GitHub/Explosions/data'
+savedir<-'C:/Users/anne.simonis.NMFS/Documents/GitHub/Explosions/plots/GAMs'
+
+#Load dataframe  
+setwd(DFdir)
+load('SB_10min_dataframe.rda')
+
+#Add in dolphin events)
+DriftDB<-'E:/Analysis/Databases/SB01_OdontoceteDetections_Events.sqlite3'
+sqlite <- dbDriver("SQLite")
+conn <- dbConnect(sqlite,DriftDB)
+Events <- dbReadTable(conn, "Click_Detector_OfflineEvents")
+Events <- filter(Events, eventType=="UO")
+dbDisconnect(conn)
+Events$UTC<-as.POSIXct(Events$UTC,tz="UTC")
+
+Events$EventStartPDT<-NA
+Events$EventStartPDT<-with_tz(Events$UTC,tz="America/Los_Angeles")
+
+SB$TtPres<-0
+SB$intervalEnd<-SB$interval + minutes(10)
+
+for(i in 1:nrow(Events)){
+  Ind<-which(SB$interval<=Events$EventStartPDT[i] & SB$intervalEnd>=Events$EventStartPDT[i])
+  SB$TtPres[Ind]<-1
+}
+
+#Only consider data from August and September
+SB<-filter(SB,Month %in% c(8))
+
+#Only consider nighttime data 
+SB<-filter(SB,Diel=="Night")
+
+#Define Porpoise Presence/Absence based on PPM 
+SB$PPpres<-ifelse(SB$PPM>=7,1,0)
+SB$EXpres<-as.factor(SB$EXpres)
+SB$PPpres10<-dplyr::lag(SB$PPpres,1)
+SB$PPpres10<-as.factor(SB$PPpres10)
+SB$TtPres10<-as.factor(dplyr::lag(SB$TtPres,1)) #Tt clicks present in previous 10 
+```
+
+```{r}
+#Define formulas
+#SB_nuisance 
+F1<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10)
+#SB_nuisance+Tt 
+F1a<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+TtPres10+PPpres10)
+#SB_noise
+F2<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
+                             s(BBbestMed10)) 
+#SB_explosions
+F3<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
+              +s(EXsum10,k=2))
+#SB_all
+F4<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
+              s(BBbestMed10)+s(EXsum10,k=2))
+#SB_all+Tt 
+F4a<-formula(PPpres~s(MinAfterSunset)+TtPres10+PPpres10+ 
+              s(BBbestMed10)+s(EXsum10,k=2))
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#Create Models
+M1<-gam(F1,family=binomial,data=SB,method = "REML",bs="ts")
+M1a<-gam(F1a,family=binomial,data=SB,method = "REML",bs="ts")
+M2<-gam(F2,family=binomial,data=SB,method = "REML",bs="ts" )
+M3<-gam(F3,family=binomial,data=SB,method = "REML",bs="ts" )
+M4<-gam(F4,family=binomial,data=SB,method = "REML",bs="ts" )
+M4a<-gam(F4a,family=binomial,data=SB,method = "REML",bs="ts" )
+```
+
+### Model Summaries
+
+```{r}
+#| echo: false
+
+screenreg(list(M1,M1a,M2,M3,M4,M4a),
+          single.row=TRUE,
+          custom.model.names=c('SB_nuisance','SB_nuisance+Tt',
+                               'SB_noise','SB_explosions','SB_all','SB_all+Tt'))
+
+```
+
+### Best Model = Porpoise \~ Nuisance + Noise + Explosions + Tt
+
+```{r}
+#| warning: false
+#| echo: false
+plot(M4a,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
+```
