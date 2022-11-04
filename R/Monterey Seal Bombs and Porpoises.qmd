@@ -1,11 +1,15 @@
 ---
 title: "Monterey Bay Seal Bombs and Porpoises"
 author: "Anne Simonis"
-format: html
+format:
+  html:
+    embed-resources: true
 editor: visual
 ---
 
-## Sunset State Beach: Nighttime Porpoise Presence (August 2019)
+## Sunset State Beach: Nighttime Porpoise Presence
+
+## August 2019
 
 ```{r}
 #| echo: false
@@ -76,7 +80,7 @@ F3<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+
 F4<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
               s(BBbestMed10)+s(EXsum10,k=2))
 #SB_all+Tt 
-F4a<-formula(PPpres~s(MinAfterSunset)+TtPres10+PPpres10+ 
+F4a<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+TtPres10+PPpres10+ 
               s(BBbestMed10)+s(EXsum10,k=2))
 
 ```
@@ -93,7 +97,7 @@ M4<-gam(F4,family=binomial,data=SB,method = "REML",bs="ts" )
 M4a<-gam(F4a,family=binomial,data=SB,method = "REML",bs="ts" )
 ```
 
-### Model Summaries
+## Model Summaries
 
 ```{r}
 #| echo: false
@@ -105,10 +109,18 @@ screenreg(list(M1,M1a,M2,M3,M4,M4a),
 
 ```
 
-### Best Model = Porpoise \~ Nuisance + Noise + Explosions + Tt
+## Best Model = Porpoise \~ Nuisance + Noise + Explosions + Tt
 
 ```{r}
 #| warning: false
 #| echo: false
 plot(M4a,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
+```
+
+## Earlier Model = Porpoise \~ Nuisance + Noise + Explosions (No Tt)
+
+```{r}
+#| warning: false
+#| echo: false
+plot(M4,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
 ```
