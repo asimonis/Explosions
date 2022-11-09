@@ -39,7 +39,7 @@ for(i in 1:nrow(Events)){
 }
 
 #Only consider data from August and September
-SB<-filter(SB,Month %in% c(8,0))
+SB<-filter(SB,Month %in% c(8,9))
 
 #Define Porpoise Presence/Absence based on PPM 
 SB$PPpres<-ifelse(SB$PPM>=7,1,0)
@@ -52,42 +52,29 @@ SB$TtPres10<-as.factor(dplyr::lag(SB$TtPres,1)) #Tt clicks present in previous 1
 SB<-filter(SB,Diel=="Night")
 ################################################################################
 ##GAMS##
-
 #Define formulas
-##NOTE: 
-#When included, the variables 'EXsum10', 'SELcum', and 'ImpMax' produce 
-#errors about too few covariate combinations, so I set k=2 and let the model 
-#increase to the minimum knots possible.  
-
-#nuisance variables only
 F1<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10)
-
 F1a<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+TtPres10+PPpres10)
-
-# F1b<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+s(WhistlePres10)+PPpres10)
-
 F2<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
                              s(BBbestMed10)) 
-
 F3<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
               +s(EXsum10,k=2))
-
 F4<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
               s(BBbestMed10)+s(EXsum10,k=2))
-
 F4a<-formula(PPpres~s(MinAfterSunset)+TtPres10+PPpres10+ 
               s(BBbestMed10)+s(EXsum10,k=2))
+F5<-formula(PPpres~s(MinAfterSunset)+TtPres10+PPpres10+ 
+               s(BBbestMedHour)+s(EXsumHour))
 
 #Create Models
 M1<-gam(F1,family=binomial,data=SB,method = "REML",bs="ts")
 M1a<-gam(F1a,family=binomial,data=SB,method = "REML",bs="ts")
-# M1b<-gam(F1,family=binomial,data=SB,method = "REML",bs="ts")
 M2<-gam(F2,family=binomial,data=SB,method = "REML",bs="ts" )
 M3<-gam(F3,family=binomial,data=SB,method = "REML",bs="ts" )
 M4<-gam(F4,family=binomial,data=SB,method = "REML",bs="ts" )
 M4a<-gam(F4a,family=binomial,data=SB,method = "REML",bs="ts" )
-
-AIC(M1,M1a,M2,M3,M4,M4a)
+M5<-gam(F5,family=binomial,data=SB,method = "REML",bs="ts" )
+AIC(M1,M1a,M2,M3,M4,M4a,M5)
 
 #PLOTS and Model Output
 #Save model smooths and summary to file 
@@ -129,24 +116,22 @@ DP$EXpres10<-as.factor(dplyr::lag(DP$EXpres,1))
 DP$EXpres<-as.factor(DP$EXpres)
 DP$PPpres10<-dplyr::lag(DP$PPpres,1)
 DP$PPpres10<-as.factor(DP$PPpres10)
+DP$EXsum2Hour<-DP$EXsumHour + dplyr::lag(DP$EXsumHour,1)
+DP$BBbestMed2Hour<-(DP$BBbestMedHour+dplyr::lag(DP$BBbestMedHour,1))/2
 
 #Only consider nighttime data 
 DP<-filter(DP,Diel=="Night")
 
 #Define formulas
-##NOTE: 
-#When included, the variables 'EXsum10', 'SELcum', and 'ImpMax' produce 
-#errors about too few covariate combinations, so I set k=2 and let the model 
-#increase to the minimum knots possible.  
-
+#There are zero observations of porpoise presence in 10 min following explosions
+#Extend time period to 2 hours before observation
 F1<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10)
 F2<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              s(BBbestMed10)) 
+              s(BBbestMedHour)) 
 F3<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              +EXpres10)
+              +s(EXsum2Hour))
 F4<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              s(BBbestMed10)+EXpres10)
-
+              s(BBbestMed2Hour)+s(EXsum2Hour))
 
 #Create Models
 M1dp<-gam(F1,family=binomial,data=DP,method = "REML",bs="ts")
@@ -165,11 +150,13 @@ DP_TextName<-paste(Dep,'_10min_',Sys.Date(),'.txt',sep="")
 pdf(DP_GAMName,10,10)
 plot(M1dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
 plot(M2dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
-plot(M3dp,shade=T,scale=0,residuals = TRUE, pages=1,all.terms=T,rug=TRUE)
+plot(M3dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
 plot(M4dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
 dev.off()
 
-screenreg(list(M1dp,M2dp,M3dp,M4dp),single.row=TRUE,custom.model.names=c('DP_nuisance','DP_noise','DP_explosions','DP_all'),file=paste0("DP_GAM_summary_",Sys.Date(),".doc"))
+screenreg(list(M1dp,M2dp,M3dp,M4dp),single.row=TRUE,
+          custom.model.names=c('DP_nuisance','DP_noise','DP_explosions','DP_all'),
+          file=paste0("DP_GAM_summary_",Sys.Date(),".doc"))
 
 
 
