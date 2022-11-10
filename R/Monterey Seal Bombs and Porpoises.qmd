@@ -136,8 +136,8 @@ suppressMessages(library(tibbletime))
 suppressMessages(library(gridExtra))
 suppressMessages(library(viridis))
 
-DFDir<-'E:/Analysis/Full Dataframes'
-savedir<-'E:/Analysis/Plots/Permutation'
+DFDir<-'D:/Analysis/Full Dataframes'
+savedir<-'D:/Analysis/Plots/Permutation'
 
 ModelScale<-'10min'
 files<-dir(path=DFDir,pattern=ModelScale)
@@ -308,8 +308,8 @@ ggplot()+ geom_violin(data=DF,aes(as.factor(Time),ExpectedMean))+
 
 ```{r}
 #|echo: false
-DFDir<-'E:/Analysis/Full Dataframes'
-savedir<-'E:/Analysis/Plots/Permutation'
+DFDir<-'D:/Analysis/Full Dataframes'
+savedir<-'D:/Analysis/Plots/Permutation'
 
 ModelScale<-'10min'
 files<-dir(path=DFDir,pattern=ModelScale)
@@ -508,7 +508,7 @@ setwd(DFdir)
 load('SB_10min_dataframe.rda')
 
 #Add in dolphin events)
-DriftDB<-'E:/Analysis/Databases/SB01_OdontoceteDetections_Events.sqlite3'
+DriftDB<-'D:/Analysis/Databases/SB01_OdontoceteDetections_Events.sqlite3'
 sqlite <- dbDriver("SQLite")
 conn <- dbConnect(sqlite,DriftDB)
 Events <- dbReadTable(conn, "Click_Detector_OfflineEvents")
