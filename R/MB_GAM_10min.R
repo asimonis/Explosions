@@ -19,7 +19,7 @@ setwd(DFdir)
 load('SB_10min_dataframe.rda')
 
 #Add in dolphin events)
-DriftDB<-'E:/Analysis/Databases/SB01_OdontoceteDetections_Events.sqlite3'
+DriftDB<-'C:/Users/anne.simonis.NMFS/Documents/GitHub/Explosions/data/SB01_OdontoceteDetections_Events.sqlite3'
 sqlite <- dbDriver("SQLite")
 conn <- dbConnect(sqlite,DriftDB)
 Events <- dbReadTable(conn, "Click_Detector_OfflineEvents")
