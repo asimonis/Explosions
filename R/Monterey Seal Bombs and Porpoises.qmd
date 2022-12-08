@@ -12,7 +12,7 @@ bibliography: references.bib
 
 ## Harbor porpoise sensitivity to noise
 
-Anthropogenic noise can impact hearing, alter important behaviors or mask acoustic signals important to survival of marine mammals (Hildebrand 2005, National Marine Fisheries Service 2018, see review in Southall et al., 2019). Harbor porpoises (*Phocoena phocoena*) have particularly sensitive hearing compared to other cetaceans (Lucke et al., 2009, Finneran 2016, Kastelein et al., 2019, Southall et al., 2019), making them a species of interest for assessing the impacts of anthropogenic sound (Dekeling et al., 2014, Tougaard et al., 2015). Potential impacts of noise include auditory injury and behavioral disturbance, but measuring and understanding the energetic and population level consequences of disturbance is particularly challenging (Pirotta et al 2019; Czapanskiy et al. 2021).
+Anthropogenic noise can impact hearing, alter important behaviors or mask acoustic signals important to survival of marine mammals [@hildebrand2005, @nationalmarinefisheriesservice2018, see review in Southall et al., 2019]. Harbor porpoises (*Phocoena phocoena*) have particularly sensitive hearing compared to other cetaceans [@lucke2009; @finneran2016; ] (Kastelein et al., 2019, Southall et al., 2019), making them a species of interest for assessing the impacts of anthropogenic sound (Dekeling et al., 2014) @tougaard2015. Potential impacts of noise include auditory injury and behavioral disturbance, but measuring and understanding the energetic and population level consequences of disturbance is particularly challenging (Pirotta et al 2019; Czapanskiy et al. 2021).
 
 Noise exposure may be associated with auditory injuries and hearing loss depending on the frequency, intensity, duration, and repetition rate of the sound (see review in Southall et al., 2019). Experiments with captive harbor porpoises have been used to investigate exposure thresholds for temporary threshold shift (TTS) from a variety of sound sources (Lucke et al 2009; Kastelein et al., 2012, 2014a, 2014b, 2015, 2017). Hearing loss at low frequencies (4 and 8 kHz) occurs after exposure to low frequency impulsive signals such as pile driving and seismic airguns (Kastelein et al., 2015, 2017), but experiments with tonal signals suggest that higher frequency hearing loss may occur with increased sound pressure levels (Kastelein et al., 2014a). Cumulative exposure to repetitive impulses can also influence the magnitude of TTS, as hearing may not recover completely between inter-pulse intervals (Finneran and Carder, 2010; Kastelein et al., 2014a). Overall, exposure limits at different frequencies track the shape of the porpoise audiogram, which suggests that frequency weighting is necessary to compare TTS thresholds from different sound sources (Tougaard et al., 2015).
 
@@ -54,16 +54,7 @@ Free-ranging porpoises echolocate almost constantly (Akamatsu et al 2007, Linnen
 
 ## Dolphins
 
-Harbor porpoises are known to avoid bottlenose dolphins (*Tursiops truncatus*) in Monterey Bay (Jacobsen et al 2015), so we evaluated the relationship of porpoises, dolphins, and noise exposure in one month (August 2019) of data from site SB. Our 96 kHz sample rate did not capture the full bandwidth of free-ranging bottlenose dolphin echolocation clicks (20-120 kHz; Wahlberg et al. 2011); however, the lower frequency energy of the clicks was still detectable. We used the Pamguard click detector module to detect clicks using a 4th order high-pass filter at 15 kHz with a 15 dB threshold. Click detections were omitted if the inter-click-interval was greater than 0.4 seconds, and potential dolphin events were identified where at least 500 click detections were present within a 10-minute period.
-
-::: callout-note
-## Dolphin Detection
-
--   Run click detector in Pamguard (MB_Odonotcetes.psfx)
--   Use PAMpal to create an acoustic study based on 10 minute time periods in August at Site SB
--   Define dolphin click encounters (Define_Dolphin_Click_Encounters.r) based on ici\>0.4 and a minimum of 500 clicks within 10-minute period
--   Add events to Pamguard database (Add_Dolphin_Events_To_Database.r) and then review and label events as 'UO', 'Noise', 'GG' in Pamguard Viewer mode
-:::
+Harbor porpoises are known to avoid bottlenose dolphins (*Tursiops truncatus*) in Monterey Bay (Jacobsen et al 2015), so we evaluated one month (August 2019) of data from site SB to determine if the presence of dolphins influenced the porpoises' response to noise exposure. Our 96 kHz sample rate did not capture the full bandwidth of free-ranging bottlenose dolphin echolocation clicks (20-120 kHz; Wahlberg et al. 2011); however, the lower frequency energy of the clicks was still detectable. We used the Pamguard click detector module to detect clicks using a 4th order high-pass filter at 15 kHz with a 15 dB threshold. Click detections were omitted if the inter-click-interval was greater than 0.4 seconds, and potential dolphin events were identified where at least 500 click detections were present within a 10-minute period.
 
 ## Explosions
 
@@ -113,6 +104,8 @@ The automated detector identified 6,327 potential explosions across all sites. A
 When detected, explosions tended to occur in clusters over consecutive hours and days. Across all sites, 83% of explosions were detected at night, and 99% occurred on weekdays (Monday -- Friday). During the peak of explosion activity (August) at site SB, up to 49 explosions were detected per day, and 25 per hour. However, the highest daily explosion rate overall was detected at site PP, when 59 explosions were detected in one day in January. The highest hourly explosion rate (28 per hour) was also detected at site PP in February (Explosion Table).
 
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB). <!--# Insert reference to Fig with Mean Spectra -->The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283; Explosion Table). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa2. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa2s. Accounting for the hearing abilities of harbor porpoises, the maximum HF-weighted SELs ranged from 120 to 140 dB re: 1 µPa2s, and on average were 26 dB lower than unweighted values.
+
+<!--# Report Random Forest classification performance –> Future evaluation can remove manual step and rely on features -->
 
 ## Relationship between porpoise activity, explosions, and ambient noise
 
@@ -650,17 +643,25 @@ plot(M3dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
 
 # Discussion
 
+## Porpoises
+
 Porpoises were frequently detected in the coastal regions of Monterey Bay throughout the study period (August 2019 -- February 2020). Acoustic detections of porpoises occurred on 95-100% of days with recording effort at sites in depths \<50 m (DP, SC, SB, MA), and 75% of days at the site at 72 m depth (PP). These results align with previous reports of primary porpoise habitat in depths \<50 fathoms (92 m) within Monterey Bay (Forney et al. 2014).
+
+## Explosions
+
+The explosion detector was designed to only detect intense, nearby explosions in order to report local explosion activity at each site. More distant explosions may have been present in the recordings but they are not included in the analysis. Therefore, the counts and sound pressure levels reported here should be representative of only the most intense explosions and counts should be considered as a conservative metric, particularly for sites PP and MA where duty cycles prevented the ability to detect explosions when the recorder was off.
+
+The sound exposure levels of explosions reported in this study were often more than 20 dB lower than those described in deeper water in southern California offshore waters (Krumpel et al 2020, Wiggins et al ??), even when similar integration times and filtering was used. Upon further investigation, the significant difference in this commonly reported metric was due to inconsistent methodology when computing sound exposure levels. We report sound exposure level as an integral of squared pressure values and follow the guidelines outlined by , whereas other authors have computed sound exposure level as a sum of the squared pressure values. In the interest of supporting the production of reproducible and comparable noise metrics, we include our code and data files in the supplementary materials.
 
 ## Impact of reduced foraging/displacement
 
-When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to reduced body mass, blubber loss. Our permutation test suggest that following explosions, porpoises stop foraging or leave the area and activity returns to previous levels around 1 day later (between 18-24 hours at site SB and 30-36 hours at site DP). Our results suggest reduced porpoise foraging and increased displacement following noise exposure, similar to the findings of \[@wisniewska2018\]. Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise \[@pirotta2014\]. The return of porpoise activity within one or two days following explosions suggests that resources associated with our study sites are important to the porpoises.
+When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to reduced body mass, blubber loss. Our permutation test suggest that following explosions, porpoises stop foraging or leave the area and activity returns to previous levels around 1 day later (between 18-24 hours at site SB and 30-36 hours at site DP). Our results suggest reduced porpoise foraging and increased displacement following noise exposure, similar to the findings of [@wisniewska2018]. Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise [@pirotta2014]. The return of porpoise activity within one or two days following explosions suggests that resources associated with our study sites are important to the porpoises.
 
 #### seasonal impacts
 
-Explosions during winter may be of particular concern because porpoises have higher energetic demands during this these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), when water temperatures are the coldest and females have additional energetic demands if pregnant. Harbor porpoises are associated with a fast pace of life (i.e. fast metabolism, short lifespan, solitary lifestyle), and population growth is more likely to be sensitive to reproduction than survival @Read&Hohn1995. More research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in Czapanskiey et al 2021), but reduced foraging during winter is expected to result in reduced body mass and blubber thickness \[@kastelein2019\].
+Explosions during winter may be of particular concern because porpoises have higher energetic demands during this these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), when water temperatures are the coldest and females have additional energetic demands, if pregnant. Harbor porpoises are associated with a fast pace of life (i.e. fast metabolism, short lifespan, solitary lifestyle), and population growth is more likely to be sensitive to reproduction than survival @Read&Hohn1995. More research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in Czapanskiey et al 2021), but reduced foraging during winter is expected to result in reduced body mass and blubber thickness [@kastelein2019].
 
-#### future monitoring & management
+#### Future monitoring & management
 
 The National Marine Fisheries Service released guidelines in 2020 that apply to the use of seal bombs as acoustic deterrents (NMFS 2020). These guidelines require visual monitoring prior to deploying explosives during fishery operations, and explicitly prohibit explosions at night or in times of low visibility (\<100 yards), when cetaceans are sighted within the area, and include certain limitations on distance and timing when used around pinnipeds. The vast majority of explosions detected in this study occurred at night. An 11-year study from 2005 to 2016 in the Southern California Bight also observed predominant nighttime explosions, and showed a strong correlation between explosions and the market squid fishery that predominantly fishes at night (Krumpel et al 2021). Assuming the timing of fishery operations does not change, the NMFS acoustic deterrent guidelines should reduce a large source of noise exposure for porpoises by eliminating nighttime explosions. Future acoustic monitoring will be useful to evaluate compliance within the fishery and the effect of noise on porpoise behavior.
 
@@ -698,16 +699,6 @@ Self-mitigation -- evidence from Kastelein et al., (2020) that porpoises may be 
 
 <!--# The acoustic detection range for harbor porpoises is generally less than 100 m (Kyhn et al 2011, Jens Koblitz's work....https://asa.scitation.org/doi/pdf/10.1121/1.3662070?casa_token=EQQqq7y7De4AAAAA:A3IMBNX4iia5ni84E37O2h-KYbX3nsIEPU-rObVH2DW0iTHDpdjlnaZ356FjxgsYfyUeVj-sYpSjnvY  -->
 
-## Explosions
-
-The explosion detector was designed to only detect intense, nearby explosions in order to report local explosion activity at each site. More distant explosions may have been present in the recordings but they are not included in the analysis. Therefore, the counts and sound pressure levels reported here should be representative of only the most intense explosions and counts should be considered as a conservative metric, particularly for sites PP and MA where duty cycles prevented the ability to detect explosions when the recorder was off.
-
-Explosion characteristics compared to other reported values -- inconsistent methodology, need for clear instruction and guidance when calculating noise metrics. We include all code and associated data files so that future authors can review our methods and replicate analysis where appropriate.
-
 # Acknowledgements
 
-Aaron Thode and Taiki -- thoughtful discussion and evaluation of explosion metrics.
-
-Jared and MBARI for vessel time
-
-Katherine Whitaker, Stephanie Brodie, Sarah Mallette for field assistance
+We are grateful to Aaron Thode and Taiki Sakai, for the thoughtful discussion and evaluation of explosion metrics. The Monterey Bay Aquarium Research Institute generously provided support for field operations, and the skill and creativity of Captain Jared Figurski was essential for recovering moorings when the weight recovery systems failed. We also would like to thank Katherine Whitaker, Stephanie Brodie, and Sarah Mallette for their help with field operations.
