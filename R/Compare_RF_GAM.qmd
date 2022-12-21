@@ -143,7 +143,7 @@ covariate.list<-list(c('BBbestMedHour','BBbestMed10'),
                      c('LIllum','MinAfterSunset'))
 ```
 
-## Site DP
+## Site DP: generate random forest
 
 ```{r}
 Dep<-'DP'
@@ -167,7 +167,7 @@ for(c in 1:length(covariate.list)){
   RF.model.DP
   beep()
   
-  pdf(here('plots','balanced random forest',paste("DP_",string.covars.used,".pdf")), width=14, height=10)
+  pdf(here('plots','balanced random forest',paste0("DP_",string.covars.used,".pdf")), width=14, height=10)
   plotImportance(RF.model.DP)
   plotTrace(RF.model.DP)
   plotImpPreds(RF.model.DP, DP, "response")
@@ -181,55 +181,7 @@ for(c in 1:length(covariate.list)){
 }
 ```
 
-Evaluate RF models
-
-```{r}
-#echo:FALSE
-
-RFilesDP<-list.files(path=here('plots','balanced random forest'),
-                   pattern=glob2rx('DP*.RData'),full.names=TRUE)
-
-Model<-NA
-Covariates<-NA
-Accuracy_Presence<-NA
-Accuracy_Absence<-NA
-Accuracy_Overall<-NA
-
-for(w in 1:length(RFiles)){
-  load(RFilesDP[w])
-  Model[w]<-w
-  Covariates[w]<-substring(RFiles[w],4,nchar(RFiles[w])-5)
-  
-  Conf<-confusionMatrix(RF.model.DP)
-  
-  Accuracy_Presence[w]<-Conf[2,3]
-  Accuracy_Absence[w]<-  Conf[1,3]
-  Accuracy_Overall[w]<-Conf[3,3]
-  
-}
-
-
-CovariateSummary<-c('Noise',
-                    'Nuisance + Noise',
-                    'Nuisance',
-                    'Explosions+Noise',
-                    'Explosions',
-                    'Nuisance+Noise+Explosions',
-                    'Nuisance+Explosions')
-
-
-RF.resultsDP<-data.frame(Model,Covariates,
-                       Accuracy_Presence,Accuracy_Absence,Accuracy_Overall)
-
-# ggplot(RF.resultsDP,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
-#   geom_point()+geom_text(angle=45,nudge_x=0.1,nudge_y =0,size=3)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
-#   xlim(c(0,80))+ylim(c(60,100))+ggtitle('Site DP')
-#       
-# 
-#  ggsave(filename=here('plots','balanced random forest','DP_Plot_Model_Comparison_Simplified.jpeg'))
-```
-
-## Site SB
+## Site SB: generate random forest
 
 ```{r}
 Dep<-'SB'
@@ -248,11 +200,11 @@ for(c in 1:length(covariate.list)){
   set.seed(123)
   
   ## create balanced sample size random forest model
-  RF.model.SB <- rfPermute(DP$response ~ ., DP[,include.covars], ntree=1000, sampsize = sampsize_0.5)
+  RF.model.SB <- rfPermute(SB$response ~ ., SB[,include.covars], ntree=1000, sampsize = sampsize_0.5)
   RF.model.SB
   beep()
   
-  pdf(here('plots','balanced random forest',paste("SB_",string.covars.used,".pdf")), width=14, height=10)
+  pdf(here('plots','balanced random forest',paste0("SB_",string.covars.used,".pdf")), width=14, height=10)
   plotImportance(RF.model.SB)
   plotTrace(RF.model.SB)
   plotImpPreds(RF.model.SB, SB, "response")
@@ -266,7 +218,57 @@ for(c in 1:length(covariate.list)){
 }
 ```
 
-Evaluate RF models
+### Random Forest Model Evaluation
+
+Site DP
+
+```{r}
+#echo:FALSE
+
+RFilesDP<-list.files(path=here('plots','balanced random forest'),
+                   pattern=glob2rx('DP*.RData'),full.names=TRUE)
+
+Model<-NA
+Covariates<-NA
+Accuracy_Presence<-NA
+Accuracy_Absence<-NA
+Accuracy_Overall<-NA
+
+for(w in 1:length(RFilesDP)){
+  load(RFilesDP[w])
+  Model[w]<-w
+  Covariates[w]<-substring(RFilesDP[w],4,nchar(RFilesDP[w])-5)
+  
+  Conf<-confusionMatrix(RF.model.DP)
+  
+  Accuracy_Presence[w]<-Conf[2,3]
+  Accuracy_Absence[w]<-  Conf[1,3]
+  Accuracy_Overall[w]<-Conf[3,3]
+  
+}
+
+
+CovariateSummary<-c('Noise',
+                    'Explosions',
+                    'Nuisance+Noise',
+                    'Nuisance+Explosions',
+                    'Nuisance+Noise+Explosions',
+                    'Noise+Explosions',
+                    'Nuisance')
+
+
+RF.resultsDP<-data.frame(Model,Covariates,CovariateSummary,
+                       Accuracy_Presence,Accuracy_Absence,Accuracy_Overall)
+
+ggplot(RF.resultsDP,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
+ geom_point()+geom_text(angle=20,nudge_x=0.1,nudge_y =1,size=2.5)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
+xlim(c(-5,50))+ylim(c(70,105))+ggtitle('Site DP')
+
+
+ ggsave(filename=here('plots','balanced random forest','DP_Plot_Model_Comparison_Simplified.jpeg'), width = 8, height=4)
+```
+
+Site SB
 
 ```{r}
 #echo: FALSE
@@ -280,10 +282,10 @@ Accuracy_Presence<-NA
 Accuracy_Absence<-NA
 Accuracy_Overall<-NA
 
-for(w in 1:length(RFiles)){
+for(w in 1:length(RFilesSB)){
   load(RFilesSB[w])
   Model[w]<-w
-  Covariates[w]<-substring(RFiles[w],4,nchar(RFiles[w])-5)
+  Covariates[w]<-substring(RFilesSB[w],4,nchar(RFilesSB[w])-5)
   
   Conf<-confusionMatrix(RF.model.SB)
   
@@ -294,76 +296,56 @@ for(w in 1:length(RFiles)){
 }
 
 CovariateSummary<-c('Noise',
-                    'Nuisance + Noise',
-                    'Nuisance',
-                    'Explosions+Noise',
                     'Explosions',
+                    'Nuisance+Noise',
+                    'Nuisance+Explosions',
                     'Nuisance+Noise+Explosions',
-                    'Nuisance+Explosions')
+                    'Noise+Explosions',
+                    'Nuisance')
 
 
 RF.resultsSB<-data.frame(Model,Covariates,CovariateSummary,
                        Accuracy_Presence,Accuracy_Absence,Accuracy_Overall)
 
-# ggplot(RF.resultsSB,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
-#   geom_point()+geom_text(angle=45,nudge_x=0.1,nudge_y =0,size=3)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
-#   xlim(c(0,80))+ylim(c(60,100))+ggtitle('Site SB')
-#       
-# 
-#  ggsave(filename=here('plots','balanced random forest','SB_Plot_Model_Comparison_Simplified.jpeg'))
-```
-
-### Random Forest Model Evaluation
-
-```{r}
 ggplot(RF.resultsSB,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
-  geom_point()+geom_text(angle=45,nudge_x=0.1,nudge_y =0,size=3)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
-  xlim(c(0,80))+ylim(c(60,100))+ggtitle('Site SB')
+     geom_point()+geom_text(angle=20,nudge_x=0.1,nudge_y =1,size=2.5)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
+     xlim(c(30,95))+ylim(c(65,85))+ggtitle('Site SB')
+
+ ggsave(filename=here('plots','balanced random forest','SB_Plot_Model_Comparison_Simplified.jpeg'), width = 8, height=4)
 ```
 
-```{r}
-ggplot(RF.resultsDP,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
-  geom_point()+geom_text(angle=45,nudge_x=0.1,nudge_y =0,size=3)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
-  xlim(c(0,80))+ylim(c(60,100))+ggtitle('Site DP')
-```
+The classification accuracy of porpoise activity (*High* vs. *Absent*) for 10-minute bins between August and September showed similar performance for models that considered either noise or explosion activity as a predictor. Models that included either noise, or explosions all had similar, high levels of accuracy predicting *Absent* at both sites (\>77% at SB and \>95% at DP), and were always greater than the accuracy rate expected by chance (50%).
 
-Porpoise absence was predicted best by the presence of explosions at both sites, while porpoise presence was predicted increasingly well as noise and nuisance variables were included. At both sites, the most important explosion predictors included the presence of explosions on the previous day and the number of minutes since the last explosion. The presence of explosions in the previous 10 minutes was the least important explosion predictor of absence at both sites. There were fewer porpoises present when explosions were present the previous night at site DP compared to SB. At both sites, porpoises were absent with increasing cumulative explosion counts, and during the 200 minutes following individual explosions.
+Some models which included noise or explosion parameters showed high accuracy for both *Absent* and *High* porpoise activity.
 
-Discussion:
+<!--# consider leaving out bottom paragraph for brevity -->
+
+The presence of explosions in the previous 10 minutes was among least two important predictors for both presence and absence at both sites. There were fewer porpoises present when explosions were present the previous night at site DP compared to SB. At both sites, porpoises were absent with increasing cumulative explosion counts, and during the 200 minutes following individual explosions.
+
+## Discussion:
 
 Random forest and permutation test results agree that porpoises were absent following explosions, and may ceases foraging or leave the area for many hours (\>24) following explosions. Both tests also show faster return to normal activity at site SB compared to site DP, suggesting that SB is important habitat.
 
-The inclusion of noise contributed to better predictions of porpoise presence, suggesting that porpoises may be tolerating vessel noise to access important prey, however there was a porpoises were increasingly absent at higher noise levels at both sites, suggesting that there may be a limit to this tolerance.
-
-# GAMs
-
-There aren't enough unique combinations to evaluate explosions at SB.
-
 ```{r}
-# #| echo: false
-# #Define formulas
-# 
-# #nuisance 
-# F1<-formula(response~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10)
-# #noise
-# F2<-formula(response~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-#               s(BBbestMed10)+s(BBbestMedHour)) 
-# #explosions
-# F3<-formula(response~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-#              s(EXsumHour)+s(MinSinceEX)+ s(EXcumsumNight)+ s(EXPresYesterday))
-# #all
-# F4<-formula(response~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-#               s(BBbestMed10)+s(BBbestMedHour)+
-#               s(EXsum10,k=2)+s(MinSinceEX)+ s(EXcumsumNight)+ s(EXPresYesterday))
+#echo=FALSE
+
+#Why similar classification accuracy among models including nuisance parameters, and nuisance parameters with noise and/or explosions? 
+
+#Plot correlation matrix for full models
+
+suppressMessages(library(corrplot))
+#DP
+include.covars <- which(names(DP)%in% covariate.list[[5]])
+DP_FullModel<- DP[,include.covars]
+
+DPmat<-cor(DP_FullModel)
+corrplot(DPmat,method="circle")
+#SB
+include.covars <- which(names(SB)%in% covariate.list[[5]])
+SB_FullModel<- SB[,include.covars]
+SBmat<-cor(SB_FullModel)
+corrplot(SBmat,method="circle")
+
 ```
 
-```{r}
-# #| echo: false
-# #| warning: false
-# #Create Models
-# M1<-gam(F1,family=binomial,data=DP,method = "REML",bs="ts")
-# M2<-gam(F2,family=binomial,data=DP,method = "REML",bs="ts" )
-# M3<-gam(F3,family=binomial,data=DP,method = "REML",bs="ts" )
-# M4<-gam(F4,family=binomial,data=DP,method = "REML",bs="ts" )
-
-```
+Models that included explosions or noise had similar accuracy rates for both *Absent* and *High* porpoise activity. This suggests that porpoise tolerate noise exposure from vessels and explosions as they forage in preferred habitat, but only to a certain extent as they became increasingly absent at increasing levels of noise and explosion activity.
