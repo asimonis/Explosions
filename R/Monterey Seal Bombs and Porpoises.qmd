@@ -1,6 +1,9 @@
 ---
 title: "Monterey Bay Seal Bombs and Porpoises"
 author: "Anne Simonis"
+execute:
+  echo: false
+  message: false
 format:
   html:
     embed-resources: true
@@ -111,27 +114,27 @@ The explosion detections were intense, broadband signals, with energy exceeding 
 
 ## Relationship between porpoise activity, explosions, and ambient noise
 
-Explosion activity predominantly occurred during August and September 2019, therefore data from these months was used to investigate the relationship between porpoise activity and explosions. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (Diel Figure). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 levels at sites SB and DP, respectively (REF RANDOMIZATION FIGURES).
+Explosion activity predominantly occurred during August and September 2019, therefore data from these months was used to investigate the relationship between porpoise activity and explosions. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (Diel Figure). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 levels at sites SB and DP, respectively (@fig-random).
 
 ```{r}
-#|echo: false
+#| echo: false
+#| message: false
+
 #Required packages
-suppressMessages(library(mgcv))
-suppressMessages(library(dplyr))
-suppressMessages(library(texreg))
-suppressMessages(library(beepr))
-suppressMessages(library(RSQLite))
-suppressMessages(library(lubridate))
-suppressMessages(library(lunar))
-suppressMessages(library(ggplot2))
-suppressMessages(library(tibbletime))
-suppressMessages(library(gridExtra))
-suppressMessages(library(viridis))
-suppressMessages(library(here))
+library(mgcv)
+library(dplyr)
+library(texreg)
+library(beepr)
+library(RSQLite)
+library(lubridate)
+library(lunar)
+library(ggplot2)
+library(tibbletime)
+library(gridExtra)
+library(viridis)
+library(here)
 
-savedir<-'D:/MB Backup/Analysis/Plots/Permutation'
-
-Dep<-'SB: Aug-Sep 2019'
+Dep<-'SB'
 load(here('data','SB_10min_dataframe.rda'))
 DF<-SB
 
@@ -264,7 +267,7 @@ Observed<-c(ObservedMeanM,ObservedMeanH,ObservedMean6H,
             ObservedMean36H,ObservedMean2D)
 
 sig<-ifelse(Prob<0.05,'p<0.05','p>0.05')
-SimulationDF<-data.frame(Time,Expected,Observed,Prob,sig)
+SimulationSBdf<-data.frame(Time,Expected,Observed,Prob,sig)
 
 DF10Min<-data.frame(ExpectedMean=ExpectedMeanM,Time=0)
 DF1H<-data.frame(ExpectedMean=ExpectedMeanH,Time=1)
@@ -276,34 +279,18 @@ DF30H<-data.frame(ExpectedMean=ExpectedMean30H,Time=30)
 DF36H<-data.frame(ExpectedMean=ExpectedMean36H,Time=36)
 DF48H<-data.frame(ExpectedMean=ExpectedMean2D,Time=48)
 
-DF<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF48H)
+SBdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF48H)
 
-if(substr(Dep,1,2)=='DP'){fillcolor='#482878FF'}else{fillcolor="#20A387FF"}
-
-ggplot()+ geom_violin(data=DF,aes(as.factor(Time),ExpectedMean))+
-  geom_point(data=SimulationDF,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
-  geom_line(data=SimulationDF,aes(as.factor(Time),Observed,col='Observed'),group=1)+
-  geom_point(data=SimulationDF,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
-  geom_line(data=SimulationDF,aes(as.factor(Time),Expected,col='Expected'),group=1)+
-  ggtitle(paste0('Site ',substr(Dep,1,2),': Night ','\n Mean porpoise presence in 10 min bin following explosions'))+
-  xlab('Time (hours)')+ylab('Expected Mean')+
-  scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
-  scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolor,'gray'))+
-  labs()+theme_bw()
 ```
 
 ```{r}
-#|echo: false
-DFDir<-'D:/Analysis/Full Dataframes'
-savedir<-'D:/Analysis/Plots/Permutation'
-
-ModelScale<-'10min'
-files<-dir(path=DFDir,pattern=ModelScale)
-setwd(DFDir)
+#| echo: false
+#| message: false
+savedir<-here('plots','permutation')
 
 Dep<-'DP'
-load(files[1])
-DF<-DF10
+load(here('data','DP_10min_dataframe.rda'))
+DF<-DP
 DF$Month<-month(DF$interval)
 DF<-filter(DF,Month %in% c(8,9))
 
@@ -436,7 +423,7 @@ Observed<-c(ObservedMeanM,ObservedMeanH,ObservedMean6H,
             ObservedMean36H,ObservedMean2D)
 
 sig<-ifelse(Prob<0.05,'p<0.05','p>0.05')
-SimulationDF<-data.frame(Time,Expected,Observed,Prob,sig)
+SimulationDPdf<-data.frame(Time,Expected,Observed,Prob,sig)
 
 DF10Min<-data.frame(ExpectedMean=ExpectedMeanM,Time=0)
 DF1H<-data.frame(ExpectedMean=ExpectedMeanH,Time=1)
@@ -448,194 +435,45 @@ DF30H<-data.frame(ExpectedMean=ExpectedMean30H,Time=30)
 DF36H<-data.frame(ExpectedMean=ExpectedMean36H,Time=36)
 DF48H<-data.frame(ExpectedMean=ExpectedMean2D,Time=48)
 
-DF<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF48H)
+DPdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF48H)
+```
 
-if(substr(Dep,1,2)=='DP'){fillcolor='#482878FF'}else{fillcolor="#20A387FF"}
+```{r}
 
-ggplot()+ geom_violin(data=DF,aes(as.factor(Time),ExpectedMean))+
-  geom_point(data=SimulationDF,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
-  geom_line(data=SimulationDF,aes(as.factor(Time),Observed,col='Observed'),group=1)+
-  geom_point(data=SimulationDF,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
-  geom_line(data=SimulationDF,aes(as.factor(Time),Expected,col='Expected'),group=1)+
-  ggtitle(paste0('Site ',substr(Dep,1,2),': Night ','\n Mean porpoise presence in 10 min bin following explosions'))+
+#| label: fig-random
+#| fig-cap: The mean nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the green markers, with astrisks indicating significant (p<0.05) differences from the expected distributions.
+#| layout-nrow:2
+
+fillcolorDP='#482878FF'
+fillcolorSB='#20A387FF'
+
+ggplot()+ geom_violin(data=SBdf,aes(as.factor(Time),ExpectedMean))+
+  geom_point(data=SimulationSBdf,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
+  geom_line(data=SimulationSBdf,aes(as.factor(Time),Observed,col='Observed'),group=1)+
+  geom_point(data=SimulationSBdf,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
+  geom_line(data=SimulationSBdf,aes(as.factor(Time),Expected,col='Expected'),group=1)+
+  ggtitle('Site SB')+
   xlab('Time (hours)')+ylab('Expected Mean')+
   scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
-  scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolor,'gray'))+
+  scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolorSB,'gray'))+
   labs()+theme_bw()
+
+ggplot()+ geom_violin(data=DPdf,aes(as.factor(Time),ExpectedMean))+
+  geom_point(data=SimulationDPdf,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
+  geom_line(data=SimulationDPdf,aes(as.factor(Time),Observed,col='Observed'),group=1)+
+  geom_point(data=SimulationDPdf,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
+  geom_line(data=SimulationDPdf,aes(as.factor(Time),Expected,col='Expected'),group=1)+
+  ggtitle('Site DP')+
+  xlab('Time (hours)')+ylab('Expected Mean')+
+  scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
+  scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolorDP,'gray'))+
+  labs()+theme_bw()
+
 ```
 
 We used GAMS to investigate harbor porpoise activity in relation to the number of explosions and ambient noise. Separate models were generated for sites SB and DP due to distinct and non-overlapping distributions of ambient sound levels. <!--# Insert figure showing boxplots of porpoise presence/absence with number of explosions and BB noise to justify creating 2 separate models for each site --> Our preliminary analysis with data from August 2019 at site SB indicated that porpoises avoided bottlenose dolphins, however there was no impact on the porpoise response to explosions and noise. Therefore, dolphin presence was not considered in the remainder of the analysis in this study.
 
 The best model for site SB included terms for noise levels and the number of explosions in the previous 10 minutes. At site DP we extended the predictive time period for noise and explosions to 2 hours, as there were too few observations of porpoises present at smaller time scales to generate a model. The best model at site DP included a term for the number of explosions, but not noise. The models for both sites show a strongly negative relationship between the number of explosions and subsequent porpoise presence. At site SB, there was also a negative relationship with noise, where porpoise presence declined at broadband (16 kHz - 24 kHz) noise levels above 97 dB re: 1 uPa.
-
-### GAMS
-
-#### Sunset State Beach: Nighttime Porpoise Presence
-
-#### August 2019
-
-```{r}
-#| echo: false
-#| warning: false
-suppressMessages(library(mgcv))
-suppressMessages(library(dplyr))
-suppressMessages(library(texreg))
-suppressMessages(library(beepr))
-suppressMessages(library(RSQLite))
-suppressMessages(library(lubridate))
-suppressMessages(library(here))
-
-################################################################################
-#Load and prepare data
-DFdir<-'C:/Users/anne.simonis.NMFS/Documents/GitHub/Explosions/data'
-savedir<-'C:/Users/anne.simonis.NMFS/Documents/GitHub/Explosions/plots/GAMs'
-
-#Load dataframe  
-load(here("data", 'SB_10min_dataframe.rda'))
-
-#Add in dolphin events)
-DriftDB<-here('data','SB01_OdontoceteDetections_Events.sqlite3')
-sqlite <- dbDriver("SQLite")
-conn <- dbConnect(sqlite,DriftDB)
-Events <- dbReadTable(conn, "Click_Detector_OfflineEvents")
-Events <- filter(Events, eventType=="UO")
-dbDisconnect(conn)
-Events$UTC<-as.POSIXct(Events$UTC,tz="UTC")
-
-Events$EventStartPDT<-NA
-Events$EventStartPDT<-with_tz(Events$UTC,tz="America/Los_Angeles")
-
-SB$TtPres<-0
-SB$intervalEnd<-SB$interval + minutes(10)
-
-for(i in 1:nrow(Events)){
-  Ind<-which(SB$interval<=Events$EventStartPDT[i] & SB$intervalEnd>=Events$EventStartPDT[i])
-  SB$TtPres[Ind]<-1
-}
-
-#Only consider data from August and September
-SB<-filter(SB,Month %in% c(8,9))
-
-#Only consider nighttime data 
-SB<-filter(SB,Diel=="Night")
-
-#Define Porpoise Presence/Absence based on PPM 
-SB$PPpres<-ifelse(SB$PPM>=7,1,0)
-SB$EXpres<-as.factor(SB$EXpres)
-SB$PPpres10<-dplyr::lag(SB$PPpres,1)
-SB$PPpres10<-as.factor(SB$PPpres10)
-SB$TtPres10<-as.factor(dplyr::lag(SB$TtPres,1)) #Tt clicks present in previous 10 
-```
-
-```{r}
-#| echo: false
-#Define formulas
-#nuisance 
-F1<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10)
-#nuisance+Tt 
-F1a<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+TtPres10+PPpres10)
-#noise
-F2<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-                             s(BBbestMed10)) 
-#explosions
-F3<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              +s(EXsum10,k=2))
-#all
-F4<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              s(BBbestMed10)+s(EXsum10,k=2))
-#all+Tt 
-F4a<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+TtPres10+PPpres10+ 
-              s(BBbestMed10)+s(EXsum10,k=2))
-
-```
-
-```{r}
-#| echo: false
-#| warning: false
-#Create Models
-M1<-gam(F1,family=binomial,data=SB,method = "REML",bs="ts")
-M1a<-gam(F1a,family=binomial,data=SB,method = "REML",bs="ts")
-M2<-gam(F2,family=binomial,data=SB,method = "REML",bs="ts" )
-M3<-gam(F3,family=binomial,data=SB,method = "REML",bs="ts" )
-M4<-gam(F4,family=binomial,data=SB,method = "REML",bs="ts" )
-M4a<-gam(F4a,family=binomial,data=SB,method = "REML",bs="ts" )
-
-##########
-##Site DP
-##########
-
-Dep<-'DP'
-#Load dataframe  
-setwd(DFdir)
-load('DP_10min_dataframe.rda')
-
-#Only consider data from August and September
-DP<-filter(DP,Month %in% c(8,9))
-
-#Define Porpoise Presence/Absence based on PPM 
-DP$PPpres<-ifelse(DP$PPM>=7,1,0)
-DP$EXpres10<-as.factor(dplyr::lag(DP$EXpres,1))
-DP$EXpres<-as.factor(DP$EXpres)
-DP$PPpres10<-dplyr::lag(DP$PPpres,1)
-DP$PPpres10<-as.factor(DP$PPpres10)
-DP$EXsum2Hour<-DP$EXsumHour + dplyr::lag(DP$EXsumHour,1)
-DP$BBbestMed2Hour<-(DP$BBbestMedHour+dplyr::lag(DP$BBbestMedHour,1))/2
-
-#Only consider nighttime data 
-DP<-filter(DP,Diel=="Night")
-
-#Define formulas
-#There are zero observations of porpoise presence in 10 min following explosions
-#Extend time period to 2 hours before observation
-F1<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10)
-F2<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              s(BBbestMedHour)) 
-F3<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              +s(EXsum2Hour))
-F4<-formula(PPpres~s(MinAfterSunset)+s(LIllum,bs="cc")+PPpres10+ 
-              s(BBbestMed2Hour)+s(EXsum2Hour))
-
-#Create Models
-M1dp<-gam(F1,family=binomial,data=DP,method = "REML",bs="ts")
-M2dp<-gam(F2,family=binomial,data=DP,method = "REML",bs="ts" )
-M3dp<-gam(F3,family=binomial,data=DP,method = "REML",bs="ts" )
-M4dp<-gam(F4,family=binomial,data=DP,method = "REML",bs="ts" )
-```
-
-## Model Summaries
-
-```{r}
-#| echo: false
-
-screenreg(list(M1,M2,M3,M4),
-          single.row=TRUE,
-          custom.model.names=c('SB_nuisance','SB_noise','SB_explosions','SB_all'))
-
-screenreg(list(M1dp,M2dp,M3dp,M4dp),
-          single.row=TRUE,
-          custom.model.names=c('DP_nuisance','DP_noise','DP_explosions','DP_all'))
-
-```
-
-## Site SB:
-
-### Best Model = Porpoise \~ Nuisance + Noise + Explosions (previous 10 min)
-
-```{r}
-#| warning: false
-#| echo: false
-plot(M4,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
-```
-
-## Site DP:
-
-### Best Model = Porpoise \~ Nuisance + Explosions (previous 2 hours)
-
-```{r}
-#| warning: false
-#| echo: false
-plot(M3dp,shade=T,scale=-1,pages=1,all.terms=T,rug=TRUE)
-```
 
 # Discussion
 
