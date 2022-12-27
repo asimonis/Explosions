@@ -1,12 +1,14 @@
 ---
 title: "Monterey Bay Seal Bombs and Porpoises"
 author: "Anne Simonis"
-execute:
-  echo: false
-  message: false
 format:
-  html:
-    embed-resources: true
+  docx:
+    toc: false
+    number-sections: false
+crossref:
+  fig-labels: arabic    
+  tbl-labels: roman    
+  subref-labels: alpha a 
 editor: visual
 bibliography: references.bib
 ---
@@ -92,9 +94,11 @@ Moving beyond a simple analysis of presence or absence of explosions, we used Ra
 
 ## Porpoise Presence
 
-Porpoise echolocation was detected all sites, although there were differences in overall activity between each site (Figure 1). Porpoises were detected on 95-100% of days with recording effort at sites DP, SC, SB, and MA. The lowest level of porpoise activity was detected at Site PP, where porpoises were detected on 72% of total days with recording effort, with an average of 3 porpoise-positive hours per day. The most consistent porpoise activity was detected at Site SB, with 100% porpoise-positive days and an average of 20 porpoise-positive hours per day. Site MA and SC had 95% and 100% porpoise-positive days respectively, and each had an average of 16 porpoise-positive hours per day. At site DP, porpoises were present during 98% of total days, however with a lower average of 9 porpoise-positive hours per day.
+Porpoise echolocation was detected all sites, although there were differences in overall activity between each site (@fig-Pp_EX_presence). Porpoises were detected on 95-100% of days with recording effort at sites DP, SC, SB, and MA. The lowest level of porpoise activity was detected at Site PP, where porpoises were detected on 72% of total days with recording effort, with an average of 3 porpoise-positive hours per day. The most consistent porpoise activity was detected at Site SB, with 100% porpoise-positive days and an average of 20 porpoise-positive hours per day. Site MA and SC had 95% and 100% porpoise-positive days respectively, and each had an average of 16 porpoise-positive hours per day. At site DP, porpoises were present during 98% of total days, however with a lower average of 9 porpoise-positive hours per day.
 
 Diel patterns in echolocation activity were not consistent but rather varied by site. The difference between daytime and nighttime echolocation at each site was examined with Kruskal-Wallis rank sum tests. Echolocation activity was significantly higher during daytime at sites DP and MA (p\<2.2e-16 for each), and nighttime at sites SC (p=6.1e-8) and PP (p\<2.2e-16). At site SB, echolocation was slightly higher during the night but the difference was not significant (p=0.1). Lunar patterns were evident in echolocation activity, however the patterns were not consistent across all sites. For example, the peak in echolocation activity occurred during full moon phases (lunar phase = 3) at site SB and during the 1st quarter (lunar phase = 1.5) at site DP.
+
+![Presence of acoustic detections of harbor porpoises (blue boxes) and explosions (red boxes) on 10-minute timescale at each recording location (DP=Davenport, MA=Marina, PP=Point Pinos, SB=Sunset State Beach, SC=Santa cruz). Gray shaded regions indicate nighttime hours.](images/Diel_Porpoise_Explosions_AllSites.PNG){#fig-Pp_EX_presence}
 
 <!--# Site PP: Porpoise positive hours increases from XX during November-December, and increases to XX during January/February when there was more explosion activity. May indicate porposies are attracted to prey associated with the fishery -->
 
@@ -108,13 +112,13 @@ The automated detector identified 6,327 potential explosions across all sites. A
 
 When detected, explosions tended to occur in clusters over consecutive hours and days. Across all sites, 83% of explosions were detected at night, and 99% occurred on weekdays (Monday -- Friday). During the peak of explosion activity (August) at site SB, up to 49 explosions were detected per day, and 25 per hour. However, the highest daily explosion rate overall was detected at site PP, when 59 explosions were detected in one day in January. The highest hourly explosion rate (28 per hour) was also detected at site PP in February (Explosion Table).
 
-The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB). <!--# Insert reference to Fig with Mean Spectra -->The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283; Explosion Table). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa2. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa2s. Accounting for the hearing abilities of harbor porpoises, the maximum HF-weighted SELs ranged from 120 to 140 dB re: 1 µPa2s, and on average were 26 dB lower than unweighted values.
+The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283; Explosion Table). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa2. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa2s. Accounting for the hearing abilities of harbor porpoises, the maximum HF-weighted SELs ranged from 120 to 140 dB re: 1 µPa2s, and on average were 26 dB lower than unweighted values.
+
+![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise floor.](images/MeanSpec_wHFweighting_96kHz_2022Jan27.png){#fig-MeanSpec}
 
 <!--# Report Random Forest classification performance –> Future evaluation can remove manual step and rely on features -->
 
 ## Relationship between porpoise activity, explosions, and ambient noise
-
-Explosion activity predominantly occurred during August and September 2019, therefore data from these months was used to investigate the relationship between porpoise activity and explosions. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (Diel Figure). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 levels at sites SB and DP, respectively (@fig-random).
 
 ```{r}
 #| echo: false
@@ -438,16 +442,19 @@ DF48H<-data.frame(ExpectedMean=ExpectedMean2D,Time=48)
 DPdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF48H)
 ```
 
+Explosion activity predominantly occurred during August and September 2019, therefore data from these months was used to investigate the relationship between porpoise activity and explosions. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (Diel Figure). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 levels at sites SB and DP, respectively (@fig-random).
+
 ```{r}
-
+#| echo: false
+#| message: false
 #| label: fig-random
-#| fig-cap: The mean nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the green markers, with astrisks indicating significant (p<0.05) differences from the expected distributions.
-#| layout-nrow:2
+#| fig-cap: The mean nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the colored lines and markers (SB=green, DP=purple), with asterisks indicating significant (p<0.05) differences from the expected distributions
 
+library(gridExtra)
 fillcolorDP='#482878FF'
 fillcolorSB='#20A387FF'
 
-ggplot()+ geom_violin(data=SBdf,aes(as.factor(Time),ExpectedMean))+
+SBplot<-ggplot()+ geom_violin(data=SBdf,aes(as.factor(Time),ExpectedMean))+
   geom_point(data=SimulationSBdf,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
   geom_line(data=SimulationSBdf,aes(as.factor(Time),Observed,col='Observed'),group=1)+
   geom_point(data=SimulationSBdf,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
@@ -456,9 +463,11 @@ ggplot()+ geom_violin(data=SBdf,aes(as.factor(Time),ExpectedMean))+
   xlab('Time (hours)')+ylab('Expected Mean')+
   scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
   scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolorSB,'gray'))+
-  labs()+theme_bw()
+  labs()+theme_bw()+theme(legend.position="none")
+# ggsave(filename=here('plots','permutation','SB_random.pdf'),
+       # plot=SBplot)
 
-ggplot()+ geom_violin(data=DPdf,aes(as.factor(Time),ExpectedMean))+
+DPplot<-ggplot()+ geom_violin(data=DPdf,aes(as.factor(Time),ExpectedMean))+
   geom_point(data=SimulationDPdf,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
   geom_line(data=SimulationDPdf,aes(as.factor(Time),Observed,col='Observed'),group=1)+
   geom_point(data=SimulationDPdf,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
@@ -467,8 +476,10 @@ ggplot()+ geom_violin(data=DPdf,aes(as.factor(Time),ExpectedMean))+
   xlab('Time (hours)')+ylab('Expected Mean')+
   scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
   scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolorDP,'gray'))+
-  labs()+theme_bw()
-
+  labs()+theme_bw()+theme(legend.position="none")
+# ggsave(filename=here('plots','permutation','DP_random.pdf'),
+       # plot=DPplot)
+grid.arrange(SBplot,DPplot)
 ```
 
 We used GAMS to investigate harbor porpoise activity in relation to the number of explosions and ambient noise. Separate models were generated for sites SB and DP due to distinct and non-overlapping distributions of ambient sound levels. <!--# Insert figure showing boxplots of porpoise presence/absence with number of explosions and BB noise to justify creating 2 separate models for each site --> Our preliminary analysis with data from August 2019 at site SB indicated that porpoises avoided bottlenose dolphins, however there was no impact on the porpoise response to explosions and noise. Therefore, dolphin presence was not considered in the remainder of the analysis in this study.
