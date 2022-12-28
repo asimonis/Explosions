@@ -8,6 +8,12 @@
 # User-specific files
 .Ruserdata
 
+#R Data files
+.rda
+
+#Project databases
+.sqlite3
+
 # Example code in package build process
 *-Ex.R
 
