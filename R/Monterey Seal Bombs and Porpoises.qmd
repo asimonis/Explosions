@@ -55,7 +55,7 @@ Harbor porpoises use narrow-band high frequency (NBHF) echolocation signals for 
 
 The high-frequency energy of harbor porpoise echolocation will not be captured by the 96 kHz sample rate, so an onboard click detector (12 dB threshold, 200 µs integration time, 1000 µs blanking time, 300 kHz sample rate) was used to detect and record snippets of potential harbor porpoises echolocation clicks. The click detections were imported into the PAMGuard software (version 2.00.16e; @gillespie2009), and the click classifier module was used to identify potential harbor porpoise clicks based on the presence of a peak frequency between 110-144 kHz [@au1999; @macaulay2020]. Analysts CHW and AES confirmed harbor porpoise clicks by reviewing the waveform, spectrum and Wigner plots, and defined acoustic events for groups of 3 or more harbor porpoise clicks. Separate events were defined following gaps of 10 or more minutes between click trains.
 
-Free-ranging porpoises echolocate almost constantly [@akamatsu2007; @linnenschmidt2013]; therefore, the number of click detections will increase nonlinearly with increasing porpoise activity. To facilitate statistical analyses, we used a relative rather than absolute metric of echolocation activity. The presence or absence of harbor porpoise clicks was determined for 10-minute periods throughout the recording period.
+Free-ranging porpoises echolocate almost constantly [@akamatsu2007; @linnenschmidt2013]; therefore, the number of click detections will increase non-linearly with increasing porpoise activity. To facilitate statistical analyses, we used a relative rather than absolute metric of echolocation activity. The presence or absence of harbor porpoise clicks was determined for 10-minute periods throughout the recording period.
 
 ## Dolphins
 
@@ -75,7 +75,6 @@ Weighted SELs were also calculated for the high-frequency marine mammal hearing 
 -   Run ES detector in Pamguard (SealBomb Loud Detector.psfx), which generates 1-second clip around each detection
 -   Evaluate and label detections as "True" or "False" explosions in SoundSort (Jaime MacAuley tool)
 -   Calculate features of all detections, including weighted spectra, and report values of true detections (Process_Explosions.r)
--   Report Random Forest classification performance --\> Future evaluation can remove manual step and rely on features
 :::
 
 ## Soundscape
@@ -98,7 +97,7 @@ Porpoise echolocation was detected all sites, although there were differences in
 
 Diel patterns in echolocation activity were not consistent but rather varied by site. The difference between daytime and nighttime echolocation at each site was examined with Kruskal-Wallis rank sum tests. Echolocation activity was significantly higher during daytime at sites DP and MA (p\<2.2e-16 for each), and nighttime at sites SC (p=6.1e-8) and PP (p\<2.2e-16). At site SB, echolocation was slightly higher during the night but the difference was not significant (p=0.1). Lunar patterns were evident in echolocation activity, however the patterns were not consistent across all sites. For example, the peak in echolocation activity occurred during full moon phases (lunar phase = 3) at site SB and during the 1st quarter (lunar phase = 1.5) at site DP.
 
-![Presence of acoustic detections of harbor porpoises (blue boxes) and explosions (red boxes) on 10-minute timescale at each recording location (DP=Davenport, MA=Marina, PP=Point Pinos, SB=Sunset State Beach, SC=Santa cruz). Gray shaded regions indicate nighttime hours.](images/Diel_Porpoise_Explosions_AllSites.PNG){#fig-Pp_EX_presence}
+![Presence of acoustic detections of harbor porpoises (blue boxes) and explosions (red boxes) on 10-minute timescale at each recording location (DP=Davenport, MA=Marina, PP=Point Piños, SB=Sunset State Beach, SC=Santa cruz). Gray shaded regions indicate nighttime hours.](images/Diel_Porpoise_Explosions_AllSites.PNG){#fig-Pp_EX_presence}
 
 <!--# Site PP: Porpoise positive hours increases from XX during November-December, and increases to XX during January/February when there was more explosion activity. May indicate porposies are attracted to prey associated with the fishery -->
 
@@ -227,9 +226,7 @@ regulartable(FinalTable)%>%
 
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283; Explosion Table). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa2. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa2s. Accounting for the hearing abilities of harbor porpoises, the maximum HF-weighted SELs ranged from 120 to 140 dB re: 1 µPa2s, and on average were 26 dB lower than unweighted values.
 
-![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise floor.](images/MeanSpec_wHFweighting_96kHz_2022Jan27.png){#fig-MeanSpec}
-
-<!--# Report Random Forest classification performance –> Future evaluation can remove manual step and rely on features -->
+![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise floor.](images/MeanSpec_wHFweighting_96kHz_2022Jan27.png){#fig-MeanSpec width="900"}
 
 ## Relationship between porpoise activity, explosions, and ambient noise
 
@@ -609,7 +606,7 @@ Porpoises were frequently detected in the coastal regions of Monterey Bay throug
 
 The explosion detector was designed to only detect intense, nearby explosions in order to report local explosion activity at each site. More distant explosions may have been present in the recordings but they are not included in the analysis. Therefore, the counts and sound pressure levels reported here should be representative of only the most intense explosions and counts should be considered as a conservative metric, particularly for sites PP and MA where duty cycles prevented the ability to detect explosions when the recorder was off.
 
-The sound exposure levels of explosions reported in this study were often more than 20 dB lower than those described in deeper water in southern California offshore waters [@krumpel2021; @wiggins2019], even when similar integration times and filtering was used. Upon further investigation, the significant difference in this commonly reported metric was due to inconsistent methodology when computing sound exposure levels. We report sound exposure level as an integral of squared pressure values and follow the guidelines outlined by (INSERT ISO REFERENCE), whereas other authors have computed sound exposure level as a sum of the squared pressure values. In the interest of supporting the production of reproducible and comparable noise metrics, we include our code and data files in the supplementary materials.
+The sound exposure levels of explosions reported in this study were often more than 20 dB lower than those described in deeper water in southern California offshore waters [@krumpel2021; @wiggins2019], even when similar integration times and filtering was used. Upon further investigation, the significant difference in this commonly reported metric was due to different definitions of sound exposure levels among different authors. We follow the guidelines outlined by the International Organization for Standardization, ISO 18405, and thus report sound exposure level as an integral of squared pressure values (see clear description of all acoustic terms in @ainslie2022). In the interest of supporting the production of reproducible and comparable noise metrics, we include our code and data files in the supplementary materials.
 
 ## Impact of reduced foraging/displacement
 
