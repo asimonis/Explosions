@@ -108,9 +108,122 @@ Bottlenose dolphin acoustic events were identified on 15 days in August, 2019 at
 
 ## Explosions
 
-The automated detector identified 6,327 potential explosions across all sites. After manual review, 710 (11%) were verified as true explosions. Explosions were detected on 49 of 206 (24%) total days between August 2019 and March 2020, and generally were detected from one or two sites at a time. Explosions were detected in all months, but 438 of 710 (63%) explosions occurred during August and September 2019, when recordings were only collected at sites SB and DP (Figure Diel Porpoise and Explosions). During these months, there were 21 and 11 days with explosions at sites SB and DP, respectively. In November and December, 11 explosions were detected at site SC in 4 days. In January and February, the explosion detections increased to 247 over 13 days, of which 98% were detected at site PP.
+The automated detector identified 6,327 potential explosions across all sites. After manual review, 710 (11%) were verified as true explosions. Explosions were detected on 49 of 206 (24%) total days between August 2019 and March 2020, and generally were detected from one or two sites at a time. Explosions were detected in all months, but 438 of 710 (63%) explosions occurred during August and September 2019, when recordings were only collected at sites SB and DP (@fig-Pp_EX_presence). During these months, there were 21 and 11 days with explosions at sites SB and DP, respectively. In November and December, 11 explosions were detected at site SC in 4 days. In January and February, the explosion detections increased to 247 over 13 days, of which 98% were detected at site PP.
 
 When detected, explosions tended to occur in clusters over consecutive hours and days. Across all sites, 83% of explosions were detected at night, and 99% occurred on weekdays (Monday -- Friday). During the peak of explosion activity (August) at site SB, up to 49 explosions were detected per day, and 25 per hour. However, the highest daily explosion rate overall was detected at site PP, when 59 explosions were detected in one day in January. The highest hourly explosion rate (28 per hour) was also detected at site PP in February (Explosion Table).
+
+```{r}
+#| echo: false
+#| label: tbl-EX_Metrics
+#| tbl-cap: Descriptive statistics of explosion detections at each site, including total explosions (N=), explosion positive days (EPD), maximum number of explosions per day (Daily Max) and per hour (Hourly Max), and percentage of explosions present during the night (% Night). The median and maximum (in parentheses) zero-to-peak sound pressure level (P0-pk, units=), sound exposure level (SEL, units=), HF-weighted sound exposure level (SELHF, units=), hourly and daily cumulative sound exposure level (cSELhour & cSELday, units=), peak frequency (Peak Freq, units=Hz), and duration (Dur, units=milliseconds).
+#| message: false
+#| warning: false
+
+library(suncalc)
+library(knitr)
+library(here)
+library(lubridate)
+library(dplyr)
+library(kableExtra)
+library(magrittr)
+library(flextable)
+
+EXFiles<-dir(path=here('data','Explosion Parameters'),
+             pattern="Explosions.rda",full.names = TRUE)
+
+EXDF<-data.frame()
+for(f in 1:length(EXFiles)){
+  load(EXFiles[f])
+  DetDF$Site<- substr(EXFiles[f],(nchar(EXFiles[f])-18),(nchar(EXFiles[f])-17)) 
+  EXDF<-rbind(EXDF,DetDF)
+}
+
+EXDF$hms<-with_tz(EXDF$hms,tz="America/Los_Angeles")
+EXDF$Hour<-hour(EXDF$hms)
+EXDF$Date<-as.Date(EXDF$hms)
+
+#Retrieve sunrise and sunset SunTimes
+lat = 36.986333
+lon = -122.199194
+startdate = as.POSIXct("2019-8-1", tz="America/Los_Angeles")
+enddate = as.POSIXct("2020-03-1", tz="America/Los_Angeles")
+
+date<-as.Date(seq(from=startdate,to=enddate,by="day"))
+SunTimes<-getSunlightTimes(date = date, lat = lat, lon = lon,keep = c( "sunrise", "sunset"), tz = "America/Los_Angeles")
+SunTimes$sunriseH<-hour(SunTimes$sunrise)
+SunTimes$sunsetH<-hour(SunTimes$sunset)
+
+#Assign Diel category to each time period
+EXDF$Diel<-NA 
+for(d in 1:nrow(SunTimes)){
+  #10min labels
+  DayInd<-which(EXDF$hms>SunTimes$sunrise[d] & EXDF$hms<SunTimes$sunset[d])
+  NightInd<-which(EXDF$hms>SunTimes$sunset[d] & EXDF$hms<SunTimes$sunrise[d+1])
+  
+  EXDF$Diel[DayInd]<-'Day'
+  EXDF$Diel[NightInd]<-'Night'
+  
+}
+# EXDF$Diel<-as.factor(EXDF$Diel)
+
+
+####################
+Hourly<-EXDF %>%
+  group_by(Site,Date,Hour)%>%
+  summarise(HourCount=n(), cumSELhour = 10*log10(sum(10^(SELtime/10))))
+
+SELcumHour<-Hourly %>%
+  group_by(Site) %>%
+  summarize(SELcumHour = paste0(round(median(cumSELhour)),'\n','(',round(max(cumSELhour)),')'))
+
+Hourly<-Hourly %>%
+  group_by(Site) %>%
+  summarise(MPH = max(HourCount))
+
+Daily<-EXDF %>%
+  group_by(Site,Date) %>%
+  summarise(DayCount = n(),
+            cumSELday = 10*log10(sum(10^(SELtime/10))))
+
+SELcumDay<-Daily %>%
+  group_by(Site) %>%
+  summarize(SELcumDay = paste0(round(median(cumSELday)),'\n','(',round(max(cumSELday)),')'))
+
+Daily<-Daily %>%
+  summarise(TotalEX = sum(DayCount),
+            EPD = length(which(DayCount>0)),
+            MaxPerDay=max(DayCount))
+
+Overall<-EXDF %>%
+  group_by(Site) %>%
+  summarise(
+    PCT_Night=round(100*length(which(Diel=="Night"))/n()),
+    PeakdB = paste(round(median(PeakdB)),'\n','(',round(max(PeakdB)),')',sep=""),
+    SEL    = paste(round(median(SELtime)),'\n','(',round(max(SELtime)),')',sep=""),
+    SELhf  = paste(round(median(SELwHF)),'\n','(', round(max(SELwHF)),')',sep=""),
+    Peak = paste(round(median(PeakFreq)),'\n','(', round(max(PeakFreq)),')',sep=""),
+    Dur =  paste(1000*round(median(Dur90),3),'\n','(', 1000*round(max(Dur90),3),')',sep=""))
+
+
+FinalTable<-merge(Daily,Hourly,by="Site")
+FinalTable<-merge(FinalTable,Overall,by="Site")
+FinalTable<-merge(FinalTable,SELcumHour,by="Site")
+FinalTable<-merge(FinalTable,SELcumDay,by="Site")
+
+FinalTable <-FinalTable %>% 
+  relocate(SELcumHour,.after=SELhf) %>%
+  relocate(SELcumDay,.after=SELcumHour)
+
+ColHeaders <-c('Site','N=','EPD','Daily Max','Hourly Max','% Night',
+               'P0-pk','SEL','SELHF','SELcumHour','SELcumDay',
+               'Peak Freq','Dur')
+
+regulartable(FinalTable)%>%
+  theme_zebra() %>%
+  align(align = "center")%>%
+  fit_to_width(max_width=6,unit="in")
+
+```
 
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283; Explosion Table). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa2. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa2s. Accounting for the hearing abilities of harbor porpoises, the maximum HF-weighted SELs ranged from 120 to 140 dB re: 1 µPa2s, and on average were 26 dB lower than unweighted values.
 
@@ -442,7 +555,7 @@ DF48H<-data.frame(ExpectedMean=ExpectedMean2D,Time=48)
 DPdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF48H)
 ```
 
-Explosion activity predominantly occurred during August and September 2019, therefore data from these months was used to investigate the relationship between porpoise activity and explosions. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (Diel Figure). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 levels at sites SB and DP, respectively (@fig-random).
+Explosion activity predominantly occurred during August and September 2019, therefore data from these months was used to investigate the relationship between porpoise activity and explosions. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (@fig-Pp_EX_presence). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 levels at sites SB and DP, respectively (@fig-random).
 
 ```{r}
 #| echo: false
@@ -496,7 +609,7 @@ Porpoises were frequently detected in the coastal regions of Monterey Bay throug
 
 The explosion detector was designed to only detect intense, nearby explosions in order to report local explosion activity at each site. More distant explosions may have been present in the recordings but they are not included in the analysis. Therefore, the counts and sound pressure levels reported here should be representative of only the most intense explosions and counts should be considered as a conservative metric, particularly for sites PP and MA where duty cycles prevented the ability to detect explosions when the recorder was off.
 
-The sound exposure levels of explosions reported in this study were often more than 20 dB lower than those described in deeper water in southern California offshore waters [@krumpel2021; @wiggins2019], even when similar integration times and filtering was used. Upon further investigation, the significant difference in this commonly reported metric was due to inconsistent methodology when computing sound exposure levels. We report sound exposure level as an integral of squared pressure values and follow the guidelines outlined by , whereas other authors have computed sound exposure level as a sum of the squared pressure values. In the interest of supporting the production of reproducible and comparable noise metrics, we include our code and data files in the supplementary materials.
+The sound exposure levels of explosions reported in this study were often more than 20 dB lower than those described in deeper water in southern California offshore waters [@krumpel2021; @wiggins2019], even when similar integration times and filtering was used. Upon further investigation, the significant difference in this commonly reported metric was due to inconsistent methodology when computing sound exposure levels. We report sound exposure level as an integral of squared pressure values and follow the guidelines outlined by (INSERT ISO REFERENCE), whereas other authors have computed sound exposure level as a sum of the squared pressure values. In the interest of supporting the production of reproducible and comparable noise metrics, we include our code and data files in the supplementary materials.
 
 ## Impact of reduced foraging/displacement
 
