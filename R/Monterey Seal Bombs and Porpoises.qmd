@@ -49,6 +49,8 @@ The goal of this study was to collect passive acoustic recordings to investigate
 
 Acoustic recordings were collected at five recording locations throughout Monterey Bay from October 2019 to February 2020. Bottom moored Soundtraps (Ocean Instruments NZ) were deployed in coastal locations near Davenport (DP; 36.986333º N, 122.195194º W at 33 m depth), Santa Cruz (SC; 36.92385º N, 122.00496º W, 30 m depth), Sunset State Beach (SB; 36.876389º N, 121.861417º W, 21 m depth), Marina (MA; 36.69643º N, 121.82996º W, 33 m depth), and Point Piños (PP; 36.64803º N, 121.90788º W, 73 m depth). Hydrophones were suspended 5 m above the seafloor on each mooring. Two different Soundtrap models were used to collect acoustic recordings, including ST500HFs for sites DP, SC, and SB, and ST300HFs for PP and MA. The ST500 and ST300HF have differing memory and battery capacities, which motivated the use of differing duty cycles and sampling rates on each. The ST500HFs recorded continuously with a 96 kHz sampling rate, while the ST300HFs recorded with a duty cycle of 10 minutes on out of every 30 minutes at a sampling rate of 48 kHz.
 
+![Map showing the distribution of the Monterey Bay harbor porpoise stock (black horizontal lines show recognized stock boundaries). Darker blue shading is primary habitat (\<92 m) and medium blue shading shows the offshore extent of stock range. Isobaths in range map are 50, 200, and 1000 m. Red dots show sites were acoustic data was collected. Inset map shows the west coast of the United States with a red arrow pointing to the Monterey Bay study area.](images/MontereyBay_Mooring_Sites.jpg){#fig-Map width="4in"}
+
 ## Porpoise Presence
 
 Harbor porpoises use narrow-band high frequency (NBHF) echolocation signals for navigation, foraging, and communication [@verfuß2009; @clausen2011]. There are at least 14 known odontocete species from four families which produce NBHF clicks [*Delphinidae* [@kyhn2009; @kyhn2010; @götz2010], *Phocoenidae* [@au1999; @li2005; @kyhn2013], *Kogiidae* [@madsen2005a; @merkens2018], and *Pontoporiidae* [@melcón2012], but of this group only harbor porpoises are known to inhabit the coastal region of Monterey Bay. Therefore, all NBHF click detections in this dataset were attributed to harbor porpoises.
@@ -87,7 +89,7 @@ We used a randomization test to evaluate the hypothesis that harbor porpoises ch
 
 ## Random Forest Classification Models
 
-Moving beyond a simple analysis of presence or absence of explosions, we used Random Forest (hereafter 'RF') models [@breiman2001; @breiman] to examine the importance of ambient noise and explosion activity on harbor porpoise activity using the R programming language [@team2017] and the package *rfPermute* version 2.5.1 [@archer]. We used a binary response variable for porpoise activity in each 10-minute bin, with class *High* for bins with 7 or more porpoise positive minutes and class *Absent* when there were no porpoise positive minutes. RF models included 1000 trees built from equal numbers of *High* and *Absent* cases (n=1/2 of smaller class size). Using a balanced sample size for each class prevents bootstrap oversampling and results in more accurate classification for the minority class. We evaluate prediction accuracy of both *High* and *Absent* classes among RF models built with different combinations of variables.
+Moving beyond a simple analysis of presence or absence of explosions, we used Random Forest (hereafter 'RF') models [@breiman2001; @breiman] to examine the importance of noise from vessels and explosions on harbor porpoise activity using the R programming language [@team2017] and the package *rfPermute* version 2.5.1 [@archer]. We used a binary response variable for porpoise activity in each 10-minute bin, with class *High* for bins with 7 or more porpoise positive minutes and class *Absent* when there were no porpoise positive minutes. RF models included 1000 trees built from equal numbers of *High* and *Absent* cases (n=1/2 of smaller class size). Using a balanced sample size for each class prevents bootstrap oversampling and results in more accurate classification for the minority class. We evaluate prediction accuracy of both *High* and *Absent* classes among RF models built with different combinations of variables.
 
 # Results
 
@@ -97,11 +99,7 @@ Porpoise echolocation was detected all sites, although there were differences in
 
 Diel patterns in echolocation activity were not consistent but rather varied by site. The difference between daytime and nighttime echolocation at each site was examined with Kruskal-Wallis rank sum tests. Echolocation activity was significantly higher during daytime at sites DP and MA (p\<2.2e-16 for each), and nighttime at sites SC (p=6.1e-8) and PP (p\<2.2e-16). At site SB, echolocation was slightly higher during the night but the difference was not significant (p=0.1). Lunar patterns were evident in echolocation activity, however the patterns were not consistent across all sites. For example, the peak in echolocation activity occurred during full moon phases (lunar phase = 3) at site SB and during the 1st quarter (lunar phase = 1.5) at site DP.
 
-![Presence of acoustic detections of harbor porpoises (blue boxes) and explosions (red boxes) on 10-minute timescale at each recording location (DP=Davenport, MA=Marina, PP=Point Piños, SB=Sunset State Beach, SC=Santa cruz). Gray shaded regions indicate nighttime hours. Right panel shows explosion positive days (EPD) by month for each site (DP=orange, MA=yellow, PP=green, SB=blue, SC=purple). ](images/Diel_Porpoise_Explosions_wEPD.PNG){#fig-Pp_EX_presence}
-
-## Dolphin Presence
-
-Bottlenose dolphin acoustic events were identified during 11 nights across 88 ten-minute bins during August, 2019 at site SB. We used a random forest model to evaluate bottlenose dolphin presence as a predictor for *Absent* and *High* porpoise activity. The presence of dolphins was not determined to be an significant predictor of porpoise activity, therefore dolphins were not considered in the remainder of the analysis.
+![Presence of acoustic detections of harbor porpoises (blue boxes) and explosions (red boxes) on 10-minute timescale at each recording location (DP=Davenport, MA=Marina, PP=Point Piños, SB=Sunset State Beach, SC=Santa cruz). Gray shaded regions indicate nighttime hours. Right panel shows explosion positive days (EPD) by month for each site (DP=orange, MA=yellow, PP=green, SB=blue, SC=purple).](images/Diel_Porpoise_Explosions_wEPD.PNG){#fig-Pp_EX_presence}
 
 ## Explosions
 
@@ -225,6 +223,10 @@ regulartable(FinalTable)%>%
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283; @tbl-EX_Metrics). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa^2^. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa^2^s. Accounting for the hearing abilities of harbor porpoises, the maximum HF-weighted SELs ranged from 120 to 140 dB re: 1 µPa^2^s, and on average were 26 dB lower than unweighted values.
 
 ![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise floor.](images/MeanSpec_wHFweighting_96kHz_2022Jan27.png){#fig-MeanSpec fig-align="left" width="4in"}
+
+## Dolphin Presence
+
+Bottlenose dolphin acoustic events were identified during 11 nights across 88 ten-minute bins during August, 2019 at site SB. We used a random forest model to evaluate bottlenose dolphin presence as a predictor for *Absent* and *High* porpoise activity. The presence of dolphins was not determined to be an significant predictor of porpoise activity, therefore dolphins were not considered in the remainder of the analysis.
 
 ## Relationship between porpoise activity, explosions, and ambient noise
 
@@ -594,7 +596,36 @@ grid.arrange(SBplot,DPplot)
 
 ### Random Forest Classification
 
-The classification accuracy of nighttime porpoise activity for 10-minute bins between August and September varied between the classes (*High* vs. *Absent*). We were mainly concerned with the potential for noise from vessels or explosions to cause porpoises to stop foraging or leave the area, so we focused on the variable importance for predicting the *Absent* class. The accuracy of predicting *Absent* classes was similar in most models and always greater than chance (50%), even when explosion and noise variables were omitted. When noise, explosion, and nuisance variables were all considered in the same model, the noise metrics (median broadband sound pressure level from 16-48 kHz in the previous hour and 10 minutes) were consistently identified as more important than explosion metrics at both sites (Refer to RF Figure). There were similar negative relationships between porpoise presence and noise, and porpoise presence and explosions at both sites (Refer to Figure w/RF Violin Plots)
+The classification accuracy of nighttime porpoise activity for 10-minute bins between August and September (*High* vs. *Absent*) was greater than chance (50%) at both sites SB and DP. The RF variable importance and overall relationships between predictor variables and porpoise presence were similar at sites SB and DP, so we focus on site SB in the main text and include figures and tables for RF results from site DP in the supplement. Variables for lunar illumination and minutes after sunset were the most important variables for predicting both classes (@fig-RF.Importance). The noise variables were consistently identified as more important than explosion variables. The importance of the timescale of the noise variables (median broadband sound pressure sound pressure level in the previous 10-minutes and previous hour) was similar, however the shortest time scale for the explosion variables (sum in the previous 10-minutes) was consistently the least important variable and not significant for predicting *High* or *Absent* classes at site SB. Overall, porpoise absence was associated with higher noise levels and more explosion activity (@fig-RF.Variables).
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| label: fig-RF.Importance
+#| fig-cap: RF variable importance for porpoise absence at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha =  0.05) are shown in red bars.
+#| fig-show: hold
+#| out-width: 50%
+
+library(rfPermute)
+
+load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
+
+plotImportance(RF.model.SB,imp.type="absent")
+plotImportance(RF.model.SB,imp.type="absent")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| label: fig-RF.Variables
+#| fig-cap: Violin plots showing the distribution of RF important variables separated by Absent and High porpoise activity from site SB. The predictors are sorted from top left to lower right by their importance scores. 
+
+plotImpPreds(RF.model.SB, SB, "response")
+
+```
 
 # Discussion
 
@@ -657,3 +688,35 @@ Self-mitigation -- evidence from Kastelein et al., (2020) that porpoises may be 
 # Acknowledgements
 
 We are grateful to Aaron Thode and Taiki Sakai, for the thoughtful discussion and evaluation of explosion metrics. The Monterey Bay Aquarium Research Institute generously provided support for field operations, and the skill and creativity of Captain Jared Figurski was essential for recovering moorings when the weight recovery systems failed. We also would like to thank Katherine Whitaker, Stephanie Brodie, and Sarah Mallette for their help with field operations.
+
+# Supplement
+
+Random Forest Results from Site DP
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| label: fig-RF.ImportanceDP
+#| fig-cap: RF variable importance for porpoise absence at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha =  0.05) are shown in red bars.
+
+library(rfPermute)
+
+load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
+
+plotImportance(RF.model.DP,imp.type="absent")
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| label: fig-RF.VariablesDP
+#| fig-cap: Violin plots showing the distribution of RF important variables separated by Absent and High porpoise activity at site DP. The predictors are sorted from top left to lower right by their importance scores. 
+
+plotImpPreds(RF.model.DP, DP, "response")
+
+```
+
+# 
