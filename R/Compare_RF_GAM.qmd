@@ -248,7 +248,7 @@ for(c in 1:length(covariate.list)){
 Site DP
 
 ```{r}
-#| echo:FALSE
+#| echo: false
 
 RFilesDP<-list.files(path=here('plots','balanced random forest'),
                    pattern=glob2rx('DP*.RData'),full.names=TRUE)
@@ -272,15 +272,13 @@ for(w in 1:length(RFilesDP)){
   
 }
 
-
 CovariateSummary<-c('Noise',
-                    'Explosions',
                     'Nuisance+Noise',
-                    'Nuisance+Explosions',
-                    'Nuisance+Noise+Explosions',
+                    'Nuisance',
                     'Noise+Explosions',
-                    'Nuisance')
-
+                    'Explosions',
+                    'Nuisance+Noise+Explosions',
+                    'Nuisance+Explosions')
 
 RF.resultsDP<-data.frame(Model,Covariates,CovariateSummary,
                        Accuracy_Presence,Accuracy_Absence,Accuracy_Overall)
@@ -302,6 +300,9 @@ Site SB
 RFilesSB<-list.files(path=here('plots','balanced random forest'),
                    pattern=glob2rx('SB*.RData'),full.names=TRUE)
 
+#ignore files that included dolphins
+RFilesSB<-RFilesSB[-grep('TtPres',RFilesSB)]
+
 Model<-NA
 Covariates<-NA
 Accuracy_Presence<-NA
@@ -322,13 +323,12 @@ for(w in 1:length(RFilesSB)){
 }
 
 CovariateSummary<-c('Noise',
-                    'Explosions',
                     'Nuisance+Noise',
-                    'Nuisance+Explosions',
-                    'Nuisance+Noise+Explosions',
-                    'Noise+Explosions',
                     'Nuisance',
-                    'All+Tt')
+                    'Noise+Explosions',
+                    'Explosions',
+                    'Nuisance+Noise+Explosions',
+                    'Nuisance+Explosions')
 
 
 RF.resultsSB<-data.frame(Model,Covariates,CovariateSummary,
@@ -336,18 +336,10 @@ RF.resultsSB<-data.frame(Model,Covariates,CovariateSummary,
 
 ggplot(RF.resultsSB,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
      geom_point()+geom_text(angle=20,nudge_x=0.1,nudge_y =1,size=2.5)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
-     xlim(c(30,95))+ylim(c(65,85))+ggtitle('Site SB')
+     xlim(c(30,95))+ylim(c(55,85))+ggtitle('Site SB')
 
- ggsave(filename=here('plots','balanced random forest','SB_Plot_Model_Comparison_Simplified_wTt.jpeg'), width = 8, height=4)
+ ggsave(filename=here('plots','balanced random forest','SB_Plot_Model_Comparison_Simplified.jpeg'), width = 8, height=4)
 ```
-
-The classification accuracy of porpoise activity (*High* vs. *Absent*) for 10-minute bins between August and September showed similar performance for models that considered either noise or explosion activity as a predictor. Models that included either noise, or explosions all had similar, high levels of accuracy predicting *Absent* at both sites (\>77% at SB and \>95% at DP), and were always greater than the accuracy rate expected by chance (50%).
-
-Some models which included noise or explosion parameters showed high accuracy for both *Absent* and *High* porpoise activity.
-
-<!--# consider leaving out bottom paragraph for brevity -->
-
-The presence of explosions in the previous 10 minutes was among least two important predictors for both presence and absence at both sites. There were fewer porpoises present when explosions were present the previous night at site DP compared to SB. At both sites, porpoises were absent with increasing cumulative explosion counts, and during the 200 minutes following individual explosions.
 
 ## Discussion:
 
