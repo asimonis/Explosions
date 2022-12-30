@@ -49,7 +49,7 @@ The goal of this study was to collect passive acoustic recordings to investigate
 
 Acoustic recordings were collected at five recording locations throughout Monterey Bay from October 2019 to February 2020. Bottom moored Soundtraps (Ocean Instruments NZ) were deployed in coastal locations near Davenport (DP; 36.986333º N, 122.195194º W at 33 m depth), Santa Cruz (SC; 36.92385º N, 122.00496º W, 30 m depth), Sunset State Beach (SB; 36.876389º N, 121.861417º W, 21 m depth), Marina (MA; 36.69643º N, 121.82996º W, 33 m depth), and Point Piños (PP; 36.64803º N, 121.90788º W, 73 m depth). Hydrophones were suspended 5 m above the seafloor on each mooring. Two different Soundtrap models were used to collect acoustic recordings, including ST500HFs for sites DP, SC, and SB, and ST300HFs for PP and MA. The ST500 and ST300HF have differing memory and battery capacities, which motivated the use of differing duty cycles and sampling rates on each. The ST500HFs recorded continuously with a 96 kHz sampling rate, while the ST300HFs recorded with a duty cycle of 10 minutes on out of every 30 minutes at a sampling rate of 48 kHz.
 
-![Map showing the distribution of the Monterey Bay harbor porpoise stock (black horizontal lines show recognized stock boundaries). Darker blue shading is primary habitat (\<92 m) and medium blue shading shows the offshore extent of stock range. Isobaths in range map are 50, 200, and 1000 m. Red dots show sites were acoustic data was collected. Inset map shows the west coast of the United States with a red arrow pointing to the Monterey Bay study area.](images/MB_Map.jpg){#fig-Map}
+![Map showing the distribution of the Monterey Bay harbor porpoise stock (black horizontal lines show recognized stock boundaries). Darker blue shading is primary habitat (\<92 m) and medium blue shading shows the offshore extent of stock range. Isobaths in range map are 50, 200, and 1000 m. Red dots show sites were acoustic data was collected. Inset map shows the west coast of the United States with a red arrow pointing to the Monterey Bay study area.](images/MB_Map.jpg){#fig-Map width="4in"}
 
 ## Porpoise Presence
 
@@ -219,7 +219,7 @@ knitr::kable(FinalTable,col.names=colHeaders,align=rep('c', 11),escape=F)%>%
 
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283; @tbl-EX_Metrics). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa^2^. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa^2^s. Accounting for the hearing abilities of harbor porpoises, the maximum HF-weighted SELs ranged from 120 to 140 dB re: 1 µPa^2^s, and on average were 26 dB lower than unweighted values.
 
-![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise floor.](images/MeanSpec_wHFweighting_96kHz_2022Jan27.png){#fig-MeanSpec fig-align="left"}
+![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise floor.](images/MeanSpec_wHFweighting_96kHz_2022Jan27.png){#fig-MeanSpec fig-align="left" width="4in"}
 
 ## Dolphin Presence
 
@@ -599,18 +599,14 @@ The classification accuracy of nighttime porpoise activity for 10-minute bins be
 #| echo: false
 #| warning: false
 #| message: false
-#| layout-ncol: 2
 #| label: fig-RF.Importance
 #| fig-cap: RF variable importance for porpoise absence at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha =  0.05) are shown in red bars.
-#| fig-show: hold
-#| out-width: 50%
 
 library(rfPermute)
 
 load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
-plotImportance(RF.model.SB,imp.type="absent")
-plotImportance(RF.model.SB,imp.type="absent")
+plotImportance(RF.model.SB)
 
 ```
 
@@ -696,13 +692,14 @@ Random Forest Results from Site DP
 #| warning: false
 #| message: false
 #| label: fig-RF.ImportanceDP
-#| fig-cap: RF variable importance for porpoise absence at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha =  0.05) are shown in red bars.
+#| fig-cap: RF variable importance for porpoise \\textit{absence} and \\textit{high} activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha =  0.05) are shown in red bars.
+
 
 library(rfPermute)
 
 load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
-plotImportance(RF.model.DP,imp.type="absent")
+plotImportance(RF.model.DP)
 
 ```
 
