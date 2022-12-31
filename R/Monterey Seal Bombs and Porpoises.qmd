@@ -89,7 +89,33 @@ We used a randomization test to evaluate the hypothesis that harbor porpoises ch
 
 ## Random Forest Classification Models
 
-Moving beyond a simple analysis of presence or absence of explosions, we used Random Forest (hereafter 'RF') models [@breiman2001; @breiman] to examine the importance of noise from vessels and explosions on harbor porpoise activity using the R programming language [@team2017] and the package *rfPermute* version 2.5.1 [@archer]. We used a binary response variable for porpoise activity in each 10-minute bin, with class *High* for bins with 7 or more porpoise positive minutes and class *Absent* when there were no porpoise positive minutes. RF models included 1000 trees built from equal numbers of *High* and *Absent* cases (n=1/2 of smaller class size). Using a balanced sample size for each class prevents bootstrap oversampling and results in more accurate classification for the minority class. We evaluate prediction accuracy of both *High* and *Absent* classes among RF models built with different combinations of variables.
+Moving beyond a simple analysis of presence or absence of explosions, we used Random Forest (hereafter 'RF') models [@breiman2001; @breiman] to examine the importance of noise from vessels and explosions on harbor porpoise activity using the R programming language [@team2017] and the package *rfPermute* version 2.5.1 [@archer]. We used a binary response variable for porpoise activity in each 10-minute bin, with class *High* for bins with 7 or more porpoise positive minutes and class *Absent* when there were no porpoise positive minutes. RF models included 1000 trees built from equal numbers of *High* and *Absent* cases (n=1/2 of smaller class size). Using a balanced sample size for each class prevents bootstrap oversampling and results in more accurate classification for the minority class. We evaluate prediction accuracy of both *High* and *Absent* classes among RF models built with a combination of variables which reflect time of night and lunar illumination (known to be important for harbor porpoise foraging), as well as explosion detections and vessel noise within the harbor porpoise range of best hearing captured in our recordings (16-48 kHz) (@tbl-RF.Variables).
+
+```{r}
+#| echo: false
+#| label: tbl-RF.Variables
+#| tbl-cap: RF variables and descriptions
+#| message: false
+#| warning: false 
+
+library(dplyr)
+library(kableExtra)
+
+Variable<-c('LIllum','MinAfterSunset','BBbestMed10','BBbestMedHour','EXsum10','EXcumsumNight','MinSinceEX')
+Description<-c(
+  'Lunar illumination on scale 0-2$\\pi$, with 0=new moon, $\\pi$=full moon',
+  'Number of minutes after sunset',
+  'Median broadband sound pressure level from 16-48 kHz over the previous 10 minutes (units = )',
+  'Median broadband sound pressure level from 16-48 kHz over the previous 1 hour  (units = )',
+  'Sum of explosions detected in the previous 10 minutes',
+  'Cumulative sum of explosions since sunset',
+  'Number of minutes since the last explosion after sunset'
+  )
+RF.var<-data.frame(Variable,Description)
+
+kbl(RF.var,position = "left") %>%
+  kable_classic_2()
+```
 
 # Results
 
@@ -211,7 +237,7 @@ FinalTable<-merge(FinalTable,Overall,by="Site")
 
 colHeaders <-c('Site','N=','EPD','Max<sub>Daily</sub>','Max<sub>Hourly</sub>','% Night','L<sub>P,0-pk</sub>','L<sub>E</sub>','L<sub>E,W</sub>','f<sub>pk</sub>','Dur')
 
-knitr::kable(FinalTable,col.names=colHeaders,align=rep('c', 11),escape=F)%>%
+knitr::kable(FinalTable,col.names=colHeaders,align=rep('c', 11),escape=F,position = "left",)%>%
   kable_classic_2(full_width = F) %>%
   column_spec(1, bold = T) 
 
@@ -595,20 +621,7 @@ grid.arrange(SBplot,DPplot)
 
 The classification accuracy of nighttime porpoise activity for 10-minute bins between August and September (*High* vs. *Absent*) was greater than chance (50%) at both sites SB and DP. The RF variable importance and overall relationships between predictor variables and porpoise presence were similar at sites SB and DP, so we focus on site SB in the main text and include figures and tables for RF results from site DP in the supplement. Variables for lunar illumination and minutes after sunset were the most important variables for predicting both classes (@fig-RF.Importance). The noise variables were consistently identified as more important than explosion variables. The importance of the timescale of the noise variables (median broadband sound pressure sound pressure level in the previous 10-minutes and previous hour) was similar, however the shortest time scale for the explosion variables (sum in the previous 10-minutes) was consistently the least important variable and not significant for predicting *High* or *Absent* classes at site SB. Overall, porpoise absence was associated with higher noise levels and more explosion activity (@fig-RF.Variables).
 
-```{r}
-#| echo: false
-#| warning: false
-#| message: false
-#| label: fig-RF.Importance
-#| fig-cap: RF variable importance for porpoise absence at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha =  0.05) are shown in red bars.
-
-library(rfPermute)
-
-load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
-
-plotImportance(RF.model.SB)
-
-```
+![RF variable importance for porpoise absence at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.](images/SB_ImportanceClasses.png){#fig-RF.Importance fig-align="left"}
 
 ```{r}
 #| echo: false
@@ -616,6 +629,9 @@ plotImportance(RF.model.SB)
 #| message: false
 #| label: fig-RF.Variables
 #| fig-cap: Violin plots showing the distribution of RF important variables separated by Absent and High porpoise activity from site SB. The predictors are sorted from top left to lower right by their importance scores. 
+library(rfPermute)
+
+load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
 plotImpPreds(RF.model.SB, SB, "response")
 
@@ -687,21 +703,7 @@ We are grateful to Aaron Thode and Taiki Sakai, for the thoughtful discussion an
 
 Random Forest Results from Site DP
 
-```{r}
-#| echo: false
-#| warning: false
-#| message: false
-#| label: fig-RF.ImportanceDP
-#| fig-cap: RF variable importance for porpoise \\textit{absence} and \\textit{high} activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha =  0.05) are shown in red bars.
-
-
-library(rfPermute)
-
-load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
-
-plotImportance(RF.model.DP)
-
-```
+![RF variable importance for porpoise absence and high activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.](images/DP_ImportanceClasses.png){#fig-RF.ImportanceDP fig-align="left"}
 
 ```{r}
 #| echo: false
@@ -709,6 +711,8 @@ plotImportance(RF.model.DP)
 #| message: false
 #| label: fig-RF.VariablesDP
 #| fig-cap: Violin plots showing the distribution of RF important variables separated by Absent and High porpoise activity at site DP. The predictors are sorted from top left to lower right by their importance scores. 
+
+load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
 plotImpPreds(RF.model.DP, DP, "response")
 
