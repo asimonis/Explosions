@@ -225,7 +225,7 @@ for(c in 1:length(covariate.list)){
   set.seed(123)
   
   ## create balanced sample size random forest model
-  RF.model.SB <- rfPermute(SB$response ~ ., SB[,include.covars], ntree=1000, sampsize = sampsize_0.5)
+  RF.model.SB <- rfPermute(SB$response ~ ., SB[,include.covars], ntree=1000, sampsize = sampsize_0.5,proximity=TRUE)
   RF.model.SB
   beep()
   
