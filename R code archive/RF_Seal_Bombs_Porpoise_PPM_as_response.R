@@ -6,14 +6,14 @@ library(dplyr)
 library(lubridate)
 
 #Random Forest based on presence of explosions last night, 2 nights ago, time since last explosion, cumulative explosions, broadband noise
-DFDir<-'G:/Analysis/Full Dataframes'
-savedir<-'G:/Analysis/Random Forest/MinutesAfterSunset/Site SB'
+DFDir<-'D:/Analysis/Full Dataframes'
+savedir<-'D:/Analysis/Random Forest/MinutesAfterSunset/'
 
 setwd(DFDir)
 
 load('DP_SB_Dataframe.rda')
 
-Dep<-'SB'
+Dep<-'DP'
 
 DF$Month<-month(DF$interval)
 DF$Date<-as.Date(DF$interval,tz="America/Los_Angeles")
@@ -118,7 +118,7 @@ for(c in 1:length(covariate.list)){
   
    # beep()
   
-  pdf(paste("DP_",string.covars.used,".pdf"), width=14, height=10)
+  pdf(paste(Dep,"_",string.covars.used,".pdf"), width=14, height=10)
   plotImportance(RF.model.PA)
   plotTrace(RF.model.PA)
   plotImpPreds(RF.model.PA, DF.model, "PPM")
@@ -126,8 +126,8 @@ for(c in 1:length(covariate.list)){
   dev.off()
   
   # print(classPriors(RF.model.PA, sampsize=sampsize))
-  write.csv(confusionMatrix(RF.model.PA),file=paste("DP_", string.covars.used, ".csv", sep=""))
-  save.image(paste("DP_", string.covars.used, ".RData", sep=""))
+  write.csv(confusionMatrix(RF.model.PA),file=paste(Dep,"_", string.covars.used, ".csv", sep=""))
+  save.image(paste(Dep,"_", string.covars.used, ".RData", sep=""))
   
 }
 tictoc::toc()

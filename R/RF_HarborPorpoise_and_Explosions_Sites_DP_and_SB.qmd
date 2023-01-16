@@ -1,5 +1,5 @@
 ---
-title: "Compare_RF_GAM"
+title: "Random Forest: Monterey Bay Harbor Porpoises and Explosions"
 author: "Anne Simonis"
 format: html
 editor: visual
@@ -19,9 +19,9 @@ library(here)
 library(RSQLite)
 ```
 
-# Site DP
+Random forests models are used to evaluate the importance of different types of predictors on harbor porpoise acoustic activity. Initially I evaluated multiple combinations of predictors (e.g. "Nuisance", "Nuisance+Noise", "Nuisance+Explosions", "Nuisance+Noise+Explosions"), then evaluate predictive performance of each. For the manuscript I decided to report the model which included all predictors in order to compare variable importance.
 
-## Generate Dataframe
+# Generate Dataframes
 
 Site DP
 
@@ -70,8 +70,8 @@ DP$EXPres2DaysAgo<- ifelse(DP$NightCount %in% c(EXDays$EXPres2DaysAgo),1,0)
 #Set maximum cap on MinSinceEX to 12 hours
 DP$MinSinceEX<-ifelse(DP$MinSinceEX>(12*60),12*60,DP$MinSinceEX)
 
-#Define response variable (High = PPM>7, absent = PPM==0)
-DP$response<-as.factor(if_else(DP$PPM>=5,'high','absent'))
+#Define response variable 
+DP$response<-as.factor(if_else(DP$PPM>=7,'high','absent'))
 midlevels<-which(DP$PPM<7 & DP$PPM>0)
 DP<-DP[-midlevels,]
 DP<-na.omit(DP)
@@ -146,16 +146,14 @@ SB$EXPres2DaysAgo<- ifelse(SB$NightCount %in% c(EXDays$EXPres2DaysAgo),1,0)
 #Set maximum cap on MinSinceEX to 12 hours
 SB$MinSinceEX<-ifelse(SB$MinSinceEX>(12*60),12*60,SB$MinSinceEX)
 
-#Define response variable (High = PPM>7, absent = PPM==0)
-SB$response<-as.factor(if_else(SB$PPM>=5,'high','absent'))
+#Define response variable 
+SB$response<-as.factor(if_else(SB$PPM>=7,'high','absent'))
 midlevels<-which(SB$PPM<7 & SB$PPM>0)
 SB<-SB[-midlevels,]
 SB<-na.omit(SB)
 ```
 
-# Random Forest
-
-Define covariates to consider
+# Define variable combinations
 
 ```{r}
 covariate.list<-list(c('BBbestMedHour','BBbestMed10'),
@@ -243,7 +241,7 @@ for(c in 1:length(covariate.list)){
 }
 ```
 
-### Random Forest Model Evaluation
+### Evaluate Predictive Performance of All Models
 
 Site DP
 
@@ -348,10 +346,7 @@ Random forest and permutation test results agree that porpoises were absent foll
 ```{r}
 #echo=FALSE
 
-#Why similar classification accuracy among models including nuisance parameters, and nuisance parameters with noise and/or explosions? 
-
 #Plot correlation matrix for full models
-
 suppressMessages(library(corrplot))
 #DP
 include.covars <- which(names(DP)%in% covariate.list[[5]])
@@ -366,5 +361,3 @@ SBmat<-cor(SB_FullModel)
 corrplot(SBmat,method="circle")
 
 ```
-
-Models that included explosions or noise had similar accuracy rates for both *Absent* and *High* porpoise activity. This suggests that porpoise tolerate noise exposure from vessels and explosions as they forage in preferred habitat, but only to a certain extent as they became increasingly absent at increasing levels of noise and explosion activity.

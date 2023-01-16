@@ -17,7 +17,6 @@ library(signal)
 source('~/GitHub/Explosions/R/bombCalcs.r')
 source('~/GitHub/Explosions/R/bombSpec.r')
 source('~/GitHub/Explosions/R/NoiseSpec.r')
-source('~/GitHub/Explosions/R/kurtosis.r')
 source('~/GitHub/Explosions/R/WeightedSpec.r')
 
 #User-defined inputs
@@ -121,34 +120,4 @@ beep(sound=1)
 # SELcum<-10*log10(sum(10^(SELdB/10)))
 #If "N" explosions are the same SELss, then SELcum = SELss + 10*log10(N)
 
-# ###########################
-# #Plot Mean Spectra of Explosions
-# #Anne Simonis
-# #13 April 2021
-# 
-# SpecMean <- 20 * log10(apply(specMat, 1, function(x) {
-#   mean(10^(x/20),na.rm=TRUE)
-# }))
-# 
-# SpecPct <- 20 * log10(apply(specMat, 1, function(x) {
-#   quantile(10^(x/20),probs=c(.1,.9),na.rm=TRUE)
-# }))
-# 
-# SpecMeanNoise <- 20 * log10(apply(specMatNoise, 1, function(x) {
-#   mean(10^(x/20),na.rm=TRUE)
-# }))
-# 
-# MeanSpec<-data.frame(Freq=specData[[1]]$Freq,MeanSpec=SpecMean,Spec10=SpecPct[1,],Spec90=SpecPct[2,],NoiseSpec=SpecMeanNoise)
-# 
-# minor_breaks <- rep(1:9, 21)*(10^rep(-10:10, each=9))
-# breaks <- 10^(-10:10)
-# # 
-# pdf(paste(Dep,'MeanSpec.pdf',sep=""),5,5)
-# ggplot(MeanSpec,aes(Freq,MeanSpec))+geom_line()+
-#   geom_ribbon(aes(ymin=Spec10,ymax=Spec90),linetype=0,alpha=0.1)+
-#   geom_line(aes(Freq,NoiseSpec),linetype="dashed")+
-#   theme_bw()+xlab('Frequency (Hz)')+
-#   scale_x_log10(breaks = breaks, minor_breaks = minor_breaks,limits=c(20,40000))+
-#   ylab(expression(paste('Spectrum Level (dB re 1uPa'^2,'/Hz)',sep="")))
-# dev.off()
-# beep()
+

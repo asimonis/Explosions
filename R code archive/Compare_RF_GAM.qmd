@@ -1,0 +1,368 @@
+---
+title: "Compare_RF_GAM"
+author: "Anne Simonis"
+format: html
+editor: visual
+---
+
+```{r}
+#| echo: false
+#| message: false 
+library(suncalc)
+library(beepr)
+library(rfPermute)
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(mgcv)
+library(here)
+library(RSQLite)
+```
+
+# Site DP
+
+## Generate Dataframe
+
+Site DP
+
+```{r}
+load(here('data','DP_10min_dataframe.rda'))
+
+#Define presence of porpoises 
+DP$PPpres10<-dplyr::lag(DP$PPpres,1)
+DP$PPpres10<-as.factor(DP$PPpres10)
+
+#Label nights and calculate cumulative sum of explosions over each night
+startdate = as.POSIXct("2019-08-1", tz="America/Los_Angeles")
+enddate = as.POSIXct("2020-09-30", tz="America/Los_Angeles")
+
+DateSeq<-as.Date(seq(from=startdate,to=enddate,by="day"))
+lat = 36.986333
+lon = -122.199194
+SunTimes<-getSunlightTimes(date = DateSeq, lat = lat, lon = lon,keep = c( "sunrise", "sunset"), tz = "America/Los_Angeles")
+
+DP$NightCount<-NA
+DP$EXcumsumNight<-NA
+DP$MinAfterSunset<-NA
+
+for(d in 1:nrow(SunTimes)){
+  NightInd<-which(DP$interval>SunTimes$sunset[d] & DP$interval<SunTimes$sunrise[d+1])
+  DP$NightCount[NightInd]<-d
+  DP$EXcumsumNight[NightInd]<-cumsum(DP$EXsum[NightInd])
+  DP$MinAfterSunset[NightInd] <- difftime(DP$interval[NightInd],SunTimes$sunset[d],units="min")
+  }
+
+#Keep daytime or nighttime values
+DP<-filter(DP,Diel=="Night")
+
+#Determine explosion presence on previous nights
+EXDays<-DP %>% 
+  group_by(NightCount)%>%
+  summarize(EXpres=ifelse(sum(EXpres)>0,1,0))%>%
+  filter(EXpres==1)
+
+EXDays$EXPresYesterday<-EXDays$NightCount+1
+EXDays$EXPres2DaysAgo<-EXDays$NightCount+2
+
+DP$EXPresYesterday<- ifelse(DP$NightCount %in% c(EXDays$EXPresYesterday),1,0)
+DP$EXPres2DaysAgo<- ifelse(DP$NightCount %in% c(EXDays$EXPres2DaysAgo),1,0)
+
+#Set maximum cap on MinSinceEX to 12 hours
+DP$MinSinceEX<-ifelse(DP$MinSinceEX>(12*60),12*60,DP$MinSinceEX)
+
+#Define response variable 
+DP$response<-as.factor(if_else(DP$PPM>=7,'high','absent'))
+midlevels<-which(DP$PPM<7 & DP$PPM>0)
+DP<-DP[-midlevels,]
+DP<-na.omit(DP)
+```
+
+Site SB
+
+```{r}
+load(here('data','SB_10min_dataframe.rda'))
+
+#Define presence of porpoises 
+SB$PPpres10<-dplyr::lag(SB$PPpres,1)
+SB$PPpres10<-as.factor(SB$PPpres10)
+
+#Label nights and calculate cumulative sum of explosions over each night
+startdate = as.POSIXct("2019-08-1", tz="America/Los_Angeles")
+enddate = as.POSIXct("2020-09-30", tz="America/Los_Angeles")
+
+DateSeq<-as.Date(seq(from=startdate,to=enddate,by="day"))
+lat = 36.986333
+lon = -122.199194
+SunTimes<-getSunlightTimes(date = DateSeq, lat = lat, lon = lon,keep = c( "sunrise", "sunset"), tz = "America/Los_Angeles")
+
+SB$NightCount<-NA
+SB$EXcumsumNight<-NA
+SB$MinAfterSunset<-NA
+
+for(d in 1:nrow(SunTimes)){
+  NightInd<-which(SB$interval>SunTimes$sunset[d] & SB$interval<SunTimes$sunrise[d+1])
+  SB$NightCount[NightInd]<-d
+  SB$EXcumsumNight[NightInd]<-cumsum(SB$EXsum[NightInd])
+  SB$MinAfterSunset[NightInd] <- difftime(SB$interval[NightInd],SunTimes$sunset[d],units="min")
+  }
+
+#Add in dolphin events)
+DriftDB<-here('data','SB01_OdontoceteDetections_Events.sqlite3')
+sqlite <- dbDriver("SQLite")
+conn <- dbConnect(sqlite,DriftDB)
+Events <- dbReadTable(conn, "Click_Detector_OfflineEvents")
+Events <- filter(Events, eventType=="UO")
+dbDisconnect(conn)
+Events$UTC<-as.POSIXct(Events$UTC,tz="UTC")
+
+Events$EventStartPDT<-NA
+Events$EventStartPDT<-with_tz(Events$UTC,tz="America/Los_Angeles")
+
+SB$TtPres<-0
+SB$intervalEnd<-SB$interval + minutes(10)
+
+for(i in 1:nrow(Events)){
+  Ind<-which(SB$interval<=Events$EventStartPDT[i] & SB$intervalEnd>=Events$EventStartPDT[i])
+  SB$TtPres[Ind]<-1
+}
+#Dolphin presence in the previous 10 minutes
+SB$TtPres10<-dplyr::lag(SB$TtPres,1)
+
+#Keep daytime or nighttime values
+SB<-filter(SB,Diel=="Night")
+
+#Determine explosion presence on previous nights
+EXDays<-SB %>% 
+  group_by(NightCount)%>%
+  summarize(EXpres=ifelse(sum(EXpres)>0,1,0))%>%
+  filter(EXpres==1)
+
+EXDays$EXPresYesterday<-EXDays$NightCount+1
+EXDays$EXPres2DaysAgo<-EXDays$NightCount+2
+
+SB$EXPresYesterday<- ifelse(SB$NightCount %in% c(EXDays$EXPresYesterday),1,0)
+SB$EXPres2DaysAgo<- ifelse(SB$NightCount %in% c(EXDays$EXPres2DaysAgo),1,0)
+
+#Set maximum cap on MinSinceEX to 12 hours
+SB$MinSinceEX<-ifelse(SB$MinSinceEX>(12*60),12*60,SB$MinSinceEX)
+
+#Define response variable 
+SB$response<-as.factor(if_else(SB$PPM>=7,'high','absent'))
+midlevels<-which(SB$PPM<7 & SB$PPM>0)
+SB<-SB[-midlevels,]
+SB<-na.omit(SB)
+```
+
+# Random Forest
+
+Define covariates to consider
+
+```{r}
+covariate.list<-list(c('BBbestMedHour','BBbestMed10'),
+                     c('EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
+                     c('LIllum','MinAfterSunset','BBbestMedHour','BBbestMed10'),
+                     c('LIllum','MinAfterSunset','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
+                     c('LIllum','MinAfterSunset','BBbestMedHour','BBbestMed10','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
+                     c('BBbestMedHour','BBbestMed10','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
+                     c('LIllum','MinAfterSunset'),
+                     c(covariate.list[[5]],'TtPres10'))
+```
+
+## Site DP: generate random forest
+
+```{r}
+Dep<-'DP'
+
+for(c in 1:length(covariate.list)-1){
+
+  include.covars <- which(names(DP)%in%
+                            covariate.list[[c]])
+
+  string.covars.used <- paste0(names(DP)[include.covars], sep="+", collapse="")
+  
+  
+  # create balanced sample sizes of response for tree construction to avoid biases associated with imbalanced data
+  sampsize_0.5 <- balancedSampsize(DP$response)
+  
+  ## set seed for reproducibality
+  set.seed(123)
+  
+  ## create balanced sample size random forest model
+  RF.model.DP <- rfPermute(DP$response ~ ., DP[,include.covars], ntree=1000, sampsize = sampsize_0.5)
+  RF.model.DP
+  beep()
+  
+  pdf(here('plots','balanced random forest',paste0("DP_",string.covars.used,".pdf")), width=14, height=10)
+  plotImportance(RF.model.DP)
+  plotTrace(RF.model.DP)
+  plotImpPreds(RF.model.DP, DP, "response")
+  plotPredictedProbs(RF.model.DP)
+  dev.off()
+   
+  # print(classPriors(RF.model.DP, sampsize=sampsize))
+  write.csv(confusionMatrix(RF.model.DP),file=here('plots','balanced random forest',paste(Dep,'_', string.covars.used, ".csv", sep="")))
+  save.image(here('plots','balanced random forest',paste(Dep,'_', string.covars.used, ".RData", sep="")))
+  
+}
+```
+
+## Site SB: generate random forest
+
+```{r}
+Dep<-'SB'
+for(c in 1:length(covariate.list)){
+
+  include.covars <- which(names(SB)%in%
+                            covariate.list[[c]])
+
+  string.covars.used <- paste0(names(SB)[include.covars], sep="+", collapse="")
+  
+  
+  # create balanced sample sizes of response for tree construction to avoid biases associated with imbalanced data
+  sampsize_0.5 <- balancedSampsize(SB$response)
+  
+  ## set seed for reproducibality
+  set.seed(123)
+  
+  ## create balanced sample size random forest model
+  RF.model.SB <- rfPermute(SB$response ~ ., SB[,include.covars], ntree=1000, sampsize = sampsize_0.5,proximity=TRUE)
+  RF.model.SB
+  beep()
+  
+  pdf(here('plots','balanced random forest',paste0("SB_",string.covars.used,".pdf")), width=14, height=10)
+  plotImportance(RF.model.SB)
+  plotTrace(RF.model.SB)
+  plotImpPreds(RF.model.SB, SB, "response")
+  plotPredictedProbs(RF.model.SB)
+  dev.off()
+   
+  # print(classPriors(RF.model.SB, sampsize=sampsize))
+  write.csv(confusionMatrix(RF.model.SB),file=here('plots','balanced random forest',paste(Dep,'_', string.covars.used, ".csv", sep="")))
+  save.image(here('plots','balanced random forest',paste('SB','_', string.covars.used, ".RData", sep="")))
+  
+}
+```
+
+### Random Forest Model Evaluation
+
+Site DP
+
+```{r}
+#| echo: false
+
+RFilesDP<-list.files(path=here('plots','balanced random forest'),
+                   pattern=glob2rx('DP*.RData'),full.names=TRUE)
+
+Model<-NA
+Covariates<-NA
+Accuracy_Presence<-NA
+Accuracy_Absence<-NA
+Accuracy_Overall<-NA
+
+for(w in 1:length(RFilesDP)){
+  load(RFilesDP[w])
+  Model[w]<-w
+  Covariates[w]<-substring(RFilesDP[w],4,nchar(RFilesDP[w])-5)
+  
+  Conf<-confusionMatrix(RF.model.DP)
+  
+  Accuracy_Presence[w]<-Conf[2,3]
+  Accuracy_Absence[w]<-  Conf[1,3]
+  Accuracy_Overall[w]<-Conf[3,3]
+  
+}
+
+CovariateSummary<-c('Noise',
+                    'Nuisance+Noise',
+                    'Nuisance',
+                    'Noise+Explosions',
+                    'Explosions',
+                    'Nuisance+Noise+Explosions',
+                    'Nuisance+Explosions')
+
+RF.resultsDP<-data.frame(Model,Covariates,CovariateSummary,
+                       Accuracy_Presence,Accuracy_Absence,Accuracy_Overall)
+
+ggplot(RF.resultsDP,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
+ geom_point()+geom_text(angle=20,nudge_x=0.1,nudge_y =1,size=2.5)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
+xlim(c(-5,50))+ylim(c(70,105))+ggtitle('Site DP')
+
+
+ ggsave(filename=here('plots','balanced random forest','DP_Plot_Model_Comparison_Simplified.jpeg'), width = 8, height=4)
+```
+
+Site SB
+
+```{r}
+#| echo: false
+#| warning: false
+
+RFilesSB<-list.files(path=here('plots','balanced random forest'),
+                   pattern=glob2rx('SB*.RData'),full.names=TRUE)
+
+#ignore files that included dolphins
+RFilesSB<-RFilesSB[-grep('TtPres',RFilesSB)]
+
+Model<-NA
+Covariates<-NA
+Accuracy_Presence<-NA
+Accuracy_Absence<-NA
+Accuracy_Overall<-NA
+
+for(w in 1:length(RFilesSB)){
+  load(RFilesSB[w])
+  Model[w]<-w
+  Covariates[w]<-substring(RFilesSB[w],4,nchar(RFilesSB[w])-5)
+  
+  Conf<-confusionMatrix(RF.model.SB)
+  
+  Accuracy_Presence[w]<-Conf[2,3]
+  Accuracy_Absence[w]<-  Conf[1,3]
+  Accuracy_Overall[w]<-Conf[3,3]
+  
+}
+
+CovariateSummary<-c('Noise',
+                    'Nuisance+Noise',
+                    'Nuisance',
+                    'Noise+Explosions',
+                    'Explosions',
+                    'Nuisance+Noise+Explosions',
+                    'Nuisance+Explosions')
+
+
+RF.resultsSB<-data.frame(Model,Covariates,CovariateSummary,
+                       Accuracy_Presence,Accuracy_Absence,Accuracy_Overall)
+
+ggplot(RF.resultsSB,aes(Accuracy_Presence,Accuracy_Absence,label=CovariateSummary))+
+     geom_point()+geom_text(angle=20,nudge_x=0.1,nudge_y =1,size=2.5)+xlab('Accuracy for High Activity')+ylab('Accuracy for Absence')+
+     xlim(c(30,95))+ylim(c(55,85))+ggtitle('Site SB')
+
+ ggsave(filename=here('plots','balanced random forest','SB_Plot_Model_Comparison_Simplified.jpeg'), width = 8, height=4)
+```
+
+## Discussion:
+
+Random forest and permutation test results agree that porpoises were absent following explosions, and may ceases foraging or leave the area for many hours (\>24) following explosions. Both tests also show faster return to normal activity at site SB compared to site DP, suggesting that SB is important habitat.
+
+```{r}
+#echo=FALSE
+
+#Why similar classification accuracy among models including nuisance parameters, and nuisance parameters with noise and/or explosions? 
+
+#Plot correlation matrix for full models
+
+suppressMessages(library(corrplot))
+#DP
+include.covars <- which(names(DP)%in% covariate.list[[5]])
+DP_FullModel<- DP[,include.covars]
+
+DPmat<-cor(DP_FullModel)
+corrplot(DPmat,method="circle")
+#SB
+include.covars <- which(names(SB)%in% covariate.list[[5]])
+SB_FullModel<- SB[,include.covars]
+SBmat<-cor(SB_FullModel)
+corrplot(SBmat,method="circle")
+
+```
