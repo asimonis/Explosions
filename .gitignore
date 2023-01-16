@@ -10,6 +10,7 @@
 
 #R Data files
 .rda
+.rdata
 
 #Project databases
 .sqlite3
@@ -43,3 +44,8 @@ vignettes/*.pdf
 
 # R Environment Variables
 .Renviron
+
+documents/
+R code archive/
+data/
+plots/
