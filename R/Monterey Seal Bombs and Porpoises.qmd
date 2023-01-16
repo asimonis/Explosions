@@ -1,6 +1,5 @@
 ---
-title: "Monterey Bay Seal Bombs and Porpoises"
-author: "Anne Simonis"
+title: "Reduced harbor porpoise (<i>Phocoena phocoena</i>) activity following seal bomb explosions in Monterey Bay, California"
 format: 
   pdf:
     include-in-header: 
@@ -139,7 +138,7 @@ When detected, explosions tended to occur in clusters over consecutive hours and
 ```{r}
 #| echo: false
 #| label: tbl-EXMetrics
-#| tbl-cap: "Descriptive statistics of explosion detections at each site, including total explosions (N=), explosion positive days (EPD), maximum number of explosions per day (Max~24h~) and per hour (Max~1h~), and percentage of explosions present during the night (% Night). The median and maximum (in parentheses) zero-to-peak sound pressure level (P~0-pk~, units=dB re 1 µPa), sound exposure level (L~E~, units=dB re 1 µPa^2^s), HF-weighted sound exposure level (L~E,W~, units=dB re 1 µPa^2^s), peak frequency (f~pk~, units=Hz), and duration (Dur, units=milliseconds). Sites marked with =* recorded with a 30% duty cycle."
+#| tbl-cap: "Descriptive statistics of explosion detections at each site, including days with recording effort (Effort Days), total explosions (N=), explosion positive days (EPD), maximum number of explosions per day (Max~24h~) and per hour (Max~1h~), and percentage of explosions present during the night (% Night). The median and maximum (in parentheses) zero-to-peak sound pressure level (P~0-pk~, units=dB re 1 µPa), sound exposure level (L~E~, units=dB re 1 µPa^2^s), HF-weighted sound exposure level (L~E,W~, units=dB re 1 µPa^2^s), peak frequency (f~pk~, units=Hz), and duration (Dur, units=milliseconds). Sites marked with =* recorded with a 30% duty cycle."
 #| message: false
 #| warning: false
 
@@ -218,6 +217,19 @@ Daily<-Daily %>%
             EPD = length(which(DayCount>0)),
             MaxPerDay=max(DayCount))
 
+
+#Combine site data into a single dataframe
+files<-dir(path=here('data','full dataframes'),pattern='10min',full.names = T)
+
+for(f in 1:length(files)){
+load(files[f])}
+
+DF<-bind_rows(DP,DP02,MA,PP,SB,SB02,SC) %>%
+select(interval,Site) %>%
+mutate(Date=as.Date(interval))%>%
+group_by(Site)%>%
+summarize(EffortDays=length(unique(Date)))
+
 #With new line
 Overall<-EXDF %>%
   group_by(Site) %>%
@@ -231,7 +243,9 @@ Overall<-EXDF %>%
 
 FinalTable<-merge(Daily,Hourly,by="Site")
 FinalTable<-merge(FinalTable,Overall,by="Site")
+FinalTable<-merge(FinalTable,DF,by="Site")
 FinalTable$Site[2:3]<-paste0(FinalTable$Site[2:3],'*')
+FinalTable<-FinalTable%>%relocate(EffortDays,.after=Site)
 
 # FinalTable<-merge(FinalTable,SELcumHour,by="Site")
 # FinalTable<-merge(FinalTable,SELcumDay,by="Site")
@@ -240,7 +254,7 @@ FinalTable$Site[2:3]<-paste0(FinalTable$Site[2:3],'*')
   # relocate(SELcumHour,.after=SELhf) %>%
   # relocate(SELcumDay,.after=SELcumHour)
 
-colHeaders <-c('Site','N=','EPD','Max~24h~','Max~1h~','% Night','L~P,0-pk~','L~E~','L~E,W~','f~pk~','Dur')
+colHeaders <-c('Site','Effort Days','N=','EPD','Max~24h~','Max~1h~','% Night','L~P,0-pk~','L~E~','L~E,W~','f~pk~','Dur')
 
 ##use line break 
 # FinalTable$PeakdB<-linebreak(FinalTable$PeakdB)
@@ -253,12 +267,8 @@ colHeaders <-c('Site','N=','EPD','Max~24h~','Max~1h~','% Night','L~P,0-pk~','L~E
 #  kable_classic_2() %>%
 #  column_spec(1, bold = T)
 
-# kable(FinalTable,align=rep('c', 11),escape=F,booktabs=T) %>%
-#  column_spec(1, bold = T)%>%
-#   column_spec(7:11, width="1cm")
-
 kable(FinalTable,escape=FALSE,booktabs=TRUE,
-      col.names=colHeaders,format='pipe') 
+      col.names=colHeaders,format='pipe')
 ```
 
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283 Hz; @tbl-EXMetrics). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa^2^. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa^2^s. Accounting for the reduced low-frequency hearing abilities of harbor porpoises, the maximum HF-weighted SELs (L~E,W~) ranged from 120 to 140 dB re: 1 µPa^2^s, and on average were 26 dB lower than unweighted values.
@@ -648,23 +658,21 @@ library(rfPermute)
 
 load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
-plotImpPreds(RF.model.SB, SB, "response")
+plotImpPreds(RF.model.SB, SB, "response", size=.5)
 
 ```
+
+{{< pagebreak >}}
 
 # Discussion
 
 ## Co-occurrence of porpoises and explosions within the sanctuary
 
-We monitored a variety of porpoise habitat in Monterey Bay, and high detection rates confirm not only that these sites are important habitat for harbor porpoises, but also that explosions and harbor porpoises co-occur within the sanctuary waters. Explosions were predominantly detected at night and during weekdays, aligning with other reports of seal bomb use in California purse seine fisheries [@meyer-loebbecke2015; @simonis2020; @krumpel2021].
-
-## Potential for TTS from explosion noise exposure
-
-Across all sites, the average HF weighted SELs for explosions was 112 dB (range 87-140 dB re: 1 µPa^2^s) at the receiver, which is 28 dB less than the weighted TTS threshold for impulsive signals (140 dB re: 1 µPa^2^s). Assuming spherical spreading, sound levels could have exceeded the TTS threshold at an average distance of 25 m (range 0-446 m) from the receiver, which is less than the expected detection distance for harbor porpoises [100 m; @jacobson2017; @kyhn2012]. Without knowing the true orientation of explosions and porpoises, it's not possible to estimate the number of animals exposed to sound levels known to cause TTS; however, results from the permutation test and random forest model suggest that porpoises leave the area following explosions and high levels of noise, which may offer them some protection from TTS.
+We monitored a variety of porpoise habitat in Monterey Bay and document the co-occurrence of explosions and harbor porpoises within the Monterey Bay National Marine Sanctuary. Daily acoustic presence of harbor porpoises was documented at sites DP, SC, SB and MA, which indicates that these are important habitats for harbor porpoises, although differences in overall activity levels and patterns in acoustic behavior suggest that habitats may be used differently. Explosions were predominantly detected at night and during weekdays, aligning with other reports of seal bomb use in California purse seine fisheries [@meyer-loebbecke2015; @simonis2020; @krumpel2021]. When evaluating nighttime porpoise acoustic activity, we found that following explosions, porpoise acoustic activity is signficantly reduced for about a day depending on the habitat (between 18-24 hours at site SB and 30-36 hours at site DP). Since free-ranging porpoises echolocate almost constantly [@akamatsu2007; @linnenschmidt2013], reductions in porpoise acoustic activity may be related to reduced foraging activity or displacement following explosions.
 
 ## Impact of reduced foraging/displacement following explosions
 
-When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to reduced body mass and blubber loss. The permutation tests show that following explosions, porpoises stop foraging or leave the area and activity returns to previous levels around 1 day later (between 18-24 hours at site SB and 30-36 hours at site DP). Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise [@pirotta2014]. If suitable prey is available, porpoises may be able to meet their energetic needs due to a generalist diet and ultra-high foraging rates, however minimizing disturbances will still be important for their health [@booth2020a]. The return of porpoise activity within one to two days following explosions suggests that resources associated with our study sites are important to the porpoises. Explosions during winter may be of particular concern because porpoises have higher energetic demands during this these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), when water temperatures are the coldest and females have additional energetic demands, if pregnant. Harbor porpoises are associated with a fast pace of life (i.e. fast metabolism, short lifespan, solitary lifestyle), and population growth is more likely to be sensitive to reproduction than survival [@Read&Hohn1995]. More research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in @czapanskiy2021), but reduced foraging during winter is expected to result in reduced body mass and blubber thickness [@kastelein2019].
+When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to reduced body mass and blubber loss. Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise [@pirotta2014]. If suitable prey is available, porpoises may be able to meet their energetic needs due to a generalist diet and ultra-high foraging rates, however minimizing disturbances will still be important for their health [@booth2020a]. The return of porpoise activity within one to two days following explosions suggests that resources associated with our study sites are important to the porpoises.= Explosions during winter may be of particular concern because porpoises have higher energetic demands during this these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), when water temperatures are the coldest and females have additional energetic demands, if pregnant. Harbor porpoises are associated with a fast pace of life (i.e. fast metabolism, short lifespan, solitary lifestyle), and population growth is more likely to be sensitive to reproduction than survival [@Read&Hohn1995]. More research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in @czapanskiy2021), but reduced foraging during winter is expected to result in reduced body mass and blubber thickness [@kastelein2019].
 
 The strength of permutation tests is that there is no assumption about the underlying distribution of the response variable, however the test is unable to consider multiple variables that may collectively contribute to animal behavior. We used random forest models to evaluate the predictive power of noise levels, and explosion activity and found that noise levels were more important for predicting porpoise activity than explosions. This suggests that porpoises may start to move away from fishery activity before the explosions are detonated. Further, the noise associated with seal bombs is likely not a novel signal for Monterey Bay harbor porpoises, as explosions have been detected at least as early as 2015 [@ryan2016]. The overall context within a soundscape, including vessel noise, the number and intensity of explosions may all impact how porpoises respond to disturbance, but separating the contribution of different factors will require a dedicated behavioral study capable of separating noise from vessels, explosions, and tracking porpoise movement. Future studies that include an array of instruments may be helpful to monitor porpoise activity across a gradient of exposure to explosions and vessel activity.
 
@@ -673,6 +681,10 @@ The strength of permutation tests is that there is no assumption about the under
 The explosion detector was designed to only detect intense, nearby explosions in order to report local explosion activity at each site. More distant explosions may have been present in the recordings but they are not included in the analysis. Therefore, the counts and sound pressure levels reported here should be representative of only the most intense explosions and counts should be considered as a conservative metric, particularly for sites PP and MA where duty cycles prevented the ability to detect explosions when the recorder was off. It is important to note that the explosion metrics were calculated at the point of the receiver and the relative position of the source of the explosion nor harbor porpoises is not known with certainty.
 
 The SELs of explosions reported in this study were often more than 20 dB lower than those described in deeper water in southern California offshore waters [@krumpel2021; @wiggins2019], even when similar integration times and filtering was used. Upon further investigation, the significant difference in this commonly reported metric was due to different definitions of sound exposure levels among different authors. We follow the guidelines outlined by the International Organization for Standardization, ISO 18405, and thus report sound exposure level as an integral of squared pressure values (see clear description of all acoustic terms in @ainslie2022). In the interest of supporting the production of reproducible and comparable noise metrics, we include our code and data files in the supplementary materials.
+
+## Potential for TTS from explosion noise exposure
+
+Across all sites, the average HF weighted SELs for explosions was 112 dB (range 87-140 dB re: 1 µPa^2^s) at the receiver, which is 28 dB less than the weighted TTS threshold for impulsive signals (140 dB re: 1 µPa^2^s). Assuming spherical spreading, sound levels could have exceeded the TTS threshold at an average distance of 25 m (range 0-446 m) from the receiver, which is less than the expected detection distance for harbor porpoises [100 m; @jacobson2017; @kyhn2012]. Without knowing the true orientation of explosions and porpoises, it's not possible to estimate the number of animals exposed to sound levels known to cause TTS; however, results from the permutation test and random forest model suggest that porpoises leave the area following explosions and high levels of noise, which may offer them some protection from TTS.
 
 ## Future monitoring & management
 
@@ -697,7 +709,7 @@ Random Forest Results from Site DP
 
 load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
-plotImpPreds(RF.model.DP, DP, "response")
+plotImpPreds(RF.model.DP, DP, "response", size=.5)
 
 ```
 
