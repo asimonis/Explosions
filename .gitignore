@@ -47,5 +47,8 @@ vignettes/*.pdf
 
 documents/
 R code archive/
-data/
+data/Explosion Parameters
+data/full dataframes
+data/*.rda
+data/*.sqlite3
 plots/
