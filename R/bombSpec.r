@@ -1,4 +1,4 @@
-#Create datafrmae of explosion spectra
+#Create dataframe of explosion spectra
 #Calculate and plot median, 5%, 95% of spectra
 
 #Inputs: 
