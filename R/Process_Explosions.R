@@ -1,10 +1,10 @@
-#Analytical methods used in Simonis et al 2023 "Reduced harbor porpoise (Phocoena 1
+#Analytical methods used in Simonis et al 2023 "Reduced harbor porpoise (Phocoena 
 #phocoena) activity following seal bomb explosions in Monterey Bay, California"
 
 #Methods to calculate common noise metrics relevant to marine mammal noise exposure, 
 #including audiogram weighted spectra for different marine mammal hearing groups
 #Follows guidance of ISO 18405 Underwater Acoustic Terminology   
-#20 examples of explosions are provided from Monterey Bay (Site SB) from August 2019 
+#data subfolder contains 20 wav files of explosions (1-second each) from Monterey Bay (Site SB) from August 2019 
 
 #Required Packages
 library(PamBinaries)
