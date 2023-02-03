@@ -18,10 +18,12 @@ library(beepr)
 library(ggplot2)
 library(signal)
 library(here)
-source('~/GitHub/Explosions/R/bombCalcs.r')
-source('~/GitHub/Explosions/R/bombSpec.r')
-source('~/GitHub/Explosions/R/NoiseSpec.r')
-source('~/GitHub/Explosions/R/WeightedSpec.r')
+
+#Define path to functions that we will use
+source(here('R', 'bombCalcs.r'))
+source(here('R', 'bombSpec.r'))
+source(here('R', 'NoiseSpec.r'))
+source(here('R', 'WeightedSpec.r'))
 
 #User-defined inputs
 #Soundtrap Calibration based on serial number of instrument + hydrophone: http://oceaninstruments.azurewebsites.net/App/#/%23 
@@ -30,17 +32,18 @@ source('~/GitHub/Explosions/R/WeightedSpec.r')
 
 Dep<-'SB01' #Deployment Name
 cal<-177   #Calibration value (dB) 
-cal<-10^(cal/20)
+cal<-10^(cal/20) #convert to linear value
 EXDir<-here('data','example explosions') #Folder where explosion wav files are saved
 
 DepFileName<-paste(Dep,'_Explosions.rda',sep="")
 DepFileSpecName<-paste(Dep,'_Explosions_Spec.rda',sep="")
-ParamsDir<-paste('E:/Analysis/Explosion Parameters/',Sys.Date(),sep="")
+ParamsDir<-here('data',paste0('Explosion Parameters_',Sys.Date()))
 dir.create(ParamsDir)
 
-#Explosion Detections
+#List All Explosion Detections (1-sec wav file output by Pamguard)
 wavFiles<-list.files(path=EXDir,pattern='wav',full.names=TRUE,recursive=TRUE)
 
+#Calculate suite of features for each explosion
 DetDF<-lapply(wavFiles, function(x){
   clip<-readWave(x)
   bombParam<-bombCalcs(clip,winLen_sec=.1,bandpass_low_khz=.05,bandpass_high_khz=47,cal,PlotClip=FALSE)
@@ -50,7 +53,7 @@ DetDF<-lapply(wavFiles, function(x){
 })
 
 DetDF<-bind_rows(DetDF)
-DetDF$Detector<-'Energy Sum'
+DetDF$Detector<-'Energy Sum' #Name of Pamguard detector (can remove this if it's not useful)
 
 #Calculate Explosion Spectra, bandpass filter 20-47000 Hz
 specData<-lapply(wavFiles, function(x){
@@ -74,7 +77,7 @@ for (i in seq_along(specData)) {
 }
 freq=specData[[1]]$freq
 
-#Add date/times to each detection
+#Add date/times to each detection from wav filename 
 Dates<-lapply(DetDF$file,function(x){
   x<-substr(x,5,nchar(x)-4)
   DateExp<-gsub('_','.',x)
@@ -96,6 +99,7 @@ save(DetDF,file=DepFileName)
 save(list=c('freq','specMat','specMatHF','specMatNoise'),file=DepFileSpecName)
 beep(sound=1)
 
+#Cumulative SEL (not currently included, but leaving in as a reference)
 #Eq 3 units: dB re 1 uPa2s
 # SELcum<-10*log10(sum(10^(SELdB/10)))
 #If "N" explosions are the same SELss, then SELcum = SELss + 10*log10(N)
