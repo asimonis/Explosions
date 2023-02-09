@@ -72,8 +72,8 @@ DP$MinSinceEX<-ifelse(DP$MinSinceEX>(12*60),12*60,DP$MinSinceEX)
 
 #Define response variable 
 DP$response<-as.factor(if_else(DP$PPM>=7,'high','absent'))
-midlevels<-which(DP$PPM<7 & DP$PPM>0)
-DP<-DP[-midlevels,]
+DPmidlevels<-which(DP$PPM<7 & DP$PPM>0)
+DP<-DP[-DPmidlevels,]
 DP<-na.omit(DP)
 ```
 
@@ -148,8 +148,8 @@ SB$MinSinceEX<-ifelse(SB$MinSinceEX>(12*60),12*60,SB$MinSinceEX)
 
 #Define response variable 
 SB$response<-as.factor(if_else(SB$PPM>=7,'high','absent'))
-midlevels<-which(SB$PPM<7 & SB$PPM>0)
-SB<-SB[-midlevels,]
+SBmidlevels<-which(SB$PPM<7 & SB$PPM>0)
+SB<-SB[-SBmidlevels,]
 SB<-na.omit(SB)
 ```
 
