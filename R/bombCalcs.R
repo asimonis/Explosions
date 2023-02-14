@@ -151,6 +151,8 @@ bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.050,bandpass_high_khz=
   
   #Frequency-based SEL (unweighted)
   SELfreq<-10*log10(sum(10^(PSDdB/10))/(Nfft*sr))
+  ##Don't convert to dB (Verify that this is the same as SELfreq)
+  SELfreqClearer<-10*log10(sum(PSD)/(Nfft*sr))
   df<-cbind(df,SELfreq)
   
   #Apply weights to PSD
