@@ -328,166 +328,19 @@ library(gridExtra)
 library(viridis)
 library(here)
 
-Dep<-'SB'
-load(here('data','SB_10min_dataframe.rda'))
-DF<-SB
-
-#Introduce time lag for explosions in previous 10 min, 1 hour, 24 hours (144 bins)
-rollsum_6<-tibbletime::rollify(sum,window=6)
-rollsum_36<-tibbletime::rollify(sum,window=36) #6 hours
-rollsum_72<-tibbletime::rollify(sum,window=72) #12 hours
-rollsum_108<-tibbletime::rollify(sum,window=108) #18 hours
-rollsum_144<-tibbletime::rollify(sum,window=144) #24 Hours
-rollsum_180<-tibbletime::rollify(sum,window=180) #30 Hours
-rollsum_216<-tibbletime::rollify(sum,window=216) #36 Hours
-rollsum_288<-tibbletime::rollify(sum,window=288)
-rollmed_60<-tibbletime::rollify(median,window=6)
-rollmed_144<-tibbletime::rollify(median,window=144)
-rollmean_60<-tibbletime::rollify(mean,window=6)
-
-DF<-transform(DF,EXsumPrev10 = dplyr::lag(EXsum,1),
-              EXsumPrevHour=rollsum_6(EXsum),
-              EXsumPrev6Hours=rollsum_36(EXsum),
-              EXsumPrev12Hours=rollsum_72(EXsum),
-              EXsumPrev18Hours=rollsum_108(EXsum),
-              EXsumPrevDay=rollsum_144(EXsum),
-              EXsumPrev30Hours = rollsum_180(EXsum),
-              EXsumPrev36Hours = rollsum_216(EXsum),
-              BBMedPrev10=dplyr::lag(BB_16000.48000,1),
-              BBMedPrevHour=round(rollmed_60(BB_16000.48000)),BBMedPrevDay=round(rollmed_144(BB_16000.48000)),
-              EXsumPrev2Day=rollsum_288(EXsum),PPMeanHour=rollmean_60(PPpres)) 
-
-#Were explosions present in previous 10 min, hour, day?  ##Could do this with 'ifelse' function above
-DF$ExPres10<-1*(DF$EXsumPrev10>0) 
-DF$ExPresHour<-1*(DF$EXsumPrevHour>0)
-DF$ExPres6Hours<-1*(DF$EXsumPrev6Hours>0)
-DF$ExPres12Hours<-1*(DF$EXsumPrev12Hours>0)
-DF$ExPres18Hours<-1*(DF$EXsumPrev18Hours>0)
-DF$ExPresDay<-1*(DF$EXsumPrevDay>0)
-DF$ExPres30Hours<-1*(DF$EXsumPrev30Hours>0)
-DF$ExPres36Hours<-1*(DF$EXsumPrev36Hours>0)
-DF$ExPres2Day<-1*(DF$EXsumPrev2Day>0)
-
-#Keep daytime or nighttime values
-DF<-filter(DF,Diel=="Night")
-
-# 2. Find mean PPM when seal bombs are present (hourly, daily)
-ObservedMeanM<-mean(DF$PPpres[which(DF$ExPres10==1)],na.rm=1)
-ObservedMeanH<-mean(DF$PPpres[which(DF$ExPresHour==1)],na.rm=1)  
-ObservedMean6H<-mean(DF$PPpres[which(DF$ExPres6Hours==1)],na.rm=1)  
-ObservedMean12H<-mean(DF$PPpres[which(DF$ExPres12Hours==1)],na.rm=1)  
-ObservedMean18H<-mean(DF$PPpres[which(DF$ExPres18Hours==1)],na.rm=1)
-ObservedMeanD<-mean(DF$PPpres[which(DF$ExPresDay==1)],na.rm=1)
-ObservedMean30H<-mean(DF$PPpres[which(DF$ExPres30Hours==1)],na.rm=1)
-ObservedMean36H<-mean(DF$PPpres[which(DF$ExPres36Hours==1)],na.rm=1)
-ObservedMean2D<-mean(DF$PPpres[which(DF$ExPres2Day==1)],na.rm=1)
-
-#3. Randomly draw PPpres to create a distribution
-n<-10000
-ExpectedMeanM<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPres10,na.rm=TRUE),replace=FALSE)
-  ExpectedMeanM[p]<-mean(DF$PPpres[random])
-}
-
-ExpectedMeanH<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPresHour,na.rm=TRUE),replace=FALSE)
-  ExpectedMeanH[p]<-mean(DF$PPpres[random])
-}
-
-ExpectedMean6H<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPres6Hours,na.rm=TRUE),replace=FALSE)
-  ExpectedMean6H[p]<-mean(DF$PPpres[random])
-}
-
-ExpectedMean12H<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPres12Hours,na.rm=TRUE),replace=FALSE)
-  ExpectedMean12H[p]<-mean(DF$PPpres[random])
-}
-
-ExpectedMean18H<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPres18Hours,na.rm=TRUE),replace=FALSE)
-  ExpectedMean18H[p]<-mean(DF$PPpres[random])
-}
-
-ExpectedMeanD<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPresDay,na.rm=TRUE),replace=FALSE)
-  ExpectedMeanD[p]<-mean(DF$PPpres[random])
-}
-
-ExpectedMean30H<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPres30Hours,na.rm=TRUE),replace=FALSE)
-  ExpectedMean30H[p]<-mean(DF$PPpres[random])
-}
-
-ExpectedMean36H<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPres36Hours,na.rm=TRUE),replace=FALSE)
-  ExpectedMean36H[p]<-mean(DF$PPpres[random])
-}
-
-ExpectedMean2D<-rep(NA,n)
-for(p in 1:n){
-  random<-sample(1:nrow(DF),sum(DF$ExPres2Day,na.rm=TRUE),replace=FALSE)
-  ExpectedMean2D[p]<-mean(DF$PPpres[random])
-}
-
-# Probability of observation
-pMin<-length(which(ExpectedMeanM<=ObservedMeanM))/length(ExpectedMeanM)
-pHour<-length(which(ExpectedMeanH<=ObservedMeanH))/length(ExpectedMeanH)
-p6Hour<-length(which(ExpectedMean6H<=ObservedMean6H))/length(ExpectedMean6H)
-p12Hour<-length(which(ExpectedMean12H<=ObservedMean12H))/length(ExpectedMean12H)
-p18Hour<-length(which(ExpectedMean18H<=ObservedMean18H))/length(ExpectedMean18H)
-pDay<-length(which(ExpectedMeanD<=ObservedMeanD))/length(ExpectedMeanD)
-p30Hour<-length(which(ExpectedMean30H<=ObservedMean30H))/length(ExpectedMean30H)
-p36Hour<-length(which(ExpectedMean36H<=ObservedMean36H))/length(ExpectedMean36H)
-p2Day<-length(which(ExpectedMean2D<=ObservedMean2D))/length(ExpectedMean2D)
-
-# # 4. PLOT
-Time<-c(0,1,6,12,18,24,30,36,48)
-Prob<-c(pMin,pHour,p6Hour,p12Hour,p18Hour,pDay,p30Hour,p36Hour,p2Day)
-Expected<-c(mean(ExpectedMeanM),mean(ExpectedMeanH),mean(ExpectedMean6H),
-            mean(ExpectedMean12H),mean(ExpectedMean18H),mean(ExpectedMeanD),mean(ExpectedMean30H),
-            mean(ExpectedMean36H),mean(ExpectedMean2D))
-
-Observed<-c(ObservedMeanM,ObservedMeanH,ObservedMean6H,
-            ObservedMean12H,ObservedMean18H,ObservedMeanD,ObservedMean30H,
-            ObservedMean36H,ObservedMean2D)
-
-sig<-ifelse(Prob<0.05,'p<0.05','p>0.05')
-SimulationSBdf<-data.frame(Time,Expected,Observed,Prob,sig)
-
-DF10Min<-data.frame(ExpectedMean=ExpectedMeanM,Time=0)
-DF1H<-data.frame(ExpectedMean=ExpectedMeanH,Time=1)
-DF6H<-data.frame(ExpectedMean=ExpectedMean6H,Time=6)
-DF12H<-data.frame(ExpectedMean=ExpectedMean12H,Time=12)
-DF18H<-data.frame(ExpectedMean=ExpectedMean18H,Time=18)
-DF24H<-data.frame(ExpectedMean=ExpectedMeanD,Time=24)
-DF30H<-data.frame(ExpectedMean=ExpectedMean30H,Time=30)
-DF36H<-data.frame(ExpectedMean=ExpectedMean36H,Time=36)
-DF48H<-data.frame(ExpectedMean=ExpectedMean2D,Time=48)
-
-SBdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF48H)
-
-```
-
-```{r}
-#| echo: false
-#| message: false
+DFDir<-here('data')
 savedir<-here('plots','permutation')
 
-Dep<-'DP'
-load(here('data','DP_10min_dataframe.rda'))
-DF<-DP
-DF$Month<-month(DF$interval)
-DF<-filter(DF,Month %in% c(8,9))
+files<-dir(path=DFDir,pattern='10min')
+fullfiles<-dir(path=DFDir,pattern='10min',full.names = TRUE)
 
+for(f in 1:length(files)){
+Dep<-substr(files[f],1,2)
+load(fullfiles[f])
+#rename data frame for easier processing of both sites
+if(Dep=='DP'){DF<-DP}
+if(Dep=='SB'){DF<-SB}
+  
 #Introduce time lag for explosions in previous 10 min, 1 hour, 24 hours (144 bins)
 rollsum_6<-tibbletime::rollify(sum,window=6)
 rollsum_36<-tibbletime::rollify(sum,window=36) #6 hours
@@ -496,9 +349,12 @@ rollsum_108<-tibbletime::rollify(sum,window=108) #18 hours
 rollsum_144<-tibbletime::rollify(sum,window=144) #24 Hours
 rollsum_180<-tibbletime::rollify(sum,window=180) #30 Hours
 rollsum_216<-tibbletime::rollify(sum,window=216) #36 Hours
-rollsum_288<-tibbletime::rollify(sum,window=288)
+rollsum_252<-tibbletime::rollify(sum,window=252) #42 Hours
+rollsum_288<-tibbletime::rollify(sum,window=288) #48 Hours
+
 rollmed_60<-tibbletime::rollify(median,window=6)
 rollmed_144<-tibbletime::rollify(median,window=144)
+
 rollmean_60<-tibbletime::rollify(mean,window=6)
 
 DF<-transform(DF,EXsumPrev10 = dplyr::lag(EXsum,1),
@@ -509,6 +365,7 @@ DF<-transform(DF,EXsumPrev10 = dplyr::lag(EXsum,1),
               EXsumPrevDay=rollsum_144(EXsum),
               EXsumPrev30Hours = rollsum_180(EXsum),
               EXsumPrev36Hours = rollsum_216(EXsum),
+              EXsumPrev42Hours = rollsum_252(EXsum),
               BBMedPrev10=dplyr::lag(BB_16000.48000,1),
               BBMedPrevHour=round(rollmed_60(BB_16000.48000)),BBMedPrevDay=round(rollmed_144(BB_16000.48000)),
               EXsumPrev2Day=rollsum_288(EXsum),PPMeanHour=rollmean_60(PPpres)) 
@@ -522,6 +379,7 @@ DF$ExPres18Hours<-1*(DF$EXsumPrev18Hours>0)
 DF$ExPresDay<-1*(DF$EXsumPrevDay>0)
 DF$ExPres30Hours<-1*(DF$EXsumPrev30Hours>0)
 DF$ExPres36Hours<-1*(DF$EXsumPrev36Hours>0)
+DF$ExPres42Hours<-1*(DF$EXsumPrev42Hours>0)
 DF$ExPres2Day<-1*(DF$EXsumPrev2Day>0)
 
 #Keep daytime or nighttime values
@@ -536,6 +394,7 @@ ObservedMean18H<-mean(DF$PPpres[which(DF$ExPres18Hours==1)],na.rm=1)
 ObservedMeanD<-mean(DF$PPpres[which(DF$ExPresDay==1)],na.rm=1)
 ObservedMean30H<-mean(DF$PPpres[which(DF$ExPres30Hours==1)],na.rm=1)
 ObservedMean36H<-mean(DF$PPpres[which(DF$ExPres36Hours==1)],na.rm=1)
+ObservedMean42H<-mean(DF$PPpres[which(DF$ExPres42Hours==1)],na.rm=1)
 ObservedMean2D<-mean(DF$PPpres[which(DF$ExPres2Day==1)],na.rm=1)
 
 #3. Randomly draw PPpres to create a distribution
@@ -588,6 +447,12 @@ for(p in 1:n){
   ExpectedMean36H[p]<-mean(DF$PPpres[random])
 }
 
+ExpectedMean42H<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres42Hours,na.rm=TRUE),replace=FALSE)
+  ExpectedMean42H[p]<-mean(DF$PPpres[random])
+}
+
 ExpectedMean2D<-rep(NA,n)
 for(p in 1:n){
   random<-sample(1:nrow(DF),sum(DF$ExPres2Day,na.rm=TRUE),replace=FALSE)
@@ -603,21 +468,20 @@ p18Hour<-length(which(ExpectedMean18H<=ObservedMean18H))/length(ExpectedMean18H)
 pDay<-length(which(ExpectedMeanD<=ObservedMeanD))/length(ExpectedMeanD)
 p30Hour<-length(which(ExpectedMean30H<=ObservedMean30H))/length(ExpectedMean30H)
 p36Hour<-length(which(ExpectedMean36H<=ObservedMean36H))/length(ExpectedMean36H)
+p42Hour<-length(which(ExpectedMean42H<=ObservedMean42H))/length(ExpectedMean42H)
 p2Day<-length(which(ExpectedMean2D<=ObservedMean2D))/length(ExpectedMean2D)
 
-# # 4. PLOT
-Time<-c(0,1,6,12,18,24,30,36,48)
-Prob<-c(pMin,pHour,p6Hour,p12Hour,p18Hour,pDay,p30Hour,p36Hour,p2Day)
+Time<-c(0,1,6,12,18,24,30,36,42,48)
+Prob<-c(pMin,pHour,p6Hour,p12Hour,p18Hour,pDay,p30Hour,p36Hour,p42Hour,p2Day)
 Expected<-c(mean(ExpectedMeanM),mean(ExpectedMeanH),mean(ExpectedMean6H),
             mean(ExpectedMean12H),mean(ExpectedMean18H),mean(ExpectedMeanD),mean(ExpectedMean30H),
-            mean(ExpectedMean36H),mean(ExpectedMean2D))
+            mean(ExpectedMean36H),mean(ExpectedMean42H),mean(ExpectedMean2D))
 
 Observed<-c(ObservedMeanM,ObservedMeanH,ObservedMean6H,
             ObservedMean12H,ObservedMean18H,ObservedMeanD,ObservedMean30H,
-            ObservedMean36H,ObservedMean2D)
+            ObservedMean36H,ObservedMean42H,ObservedMean2D)
 
 sig<-ifelse(Prob<0.05,'p<0.05','p>0.05')
-SimulationDPdf<-data.frame(Time,Expected,Observed,Prob,sig)
 
 DF10Min<-data.frame(ExpectedMean=ExpectedMeanM,Time=0)
 DF1H<-data.frame(ExpectedMean=ExpectedMeanH,Time=1)
@@ -627,9 +491,16 @@ DF18H<-data.frame(ExpectedMean=ExpectedMean18H,Time=18)
 DF24H<-data.frame(ExpectedMean=ExpectedMeanD,Time=24)
 DF30H<-data.frame(ExpectedMean=ExpectedMean30H,Time=30)
 DF36H<-data.frame(ExpectedMean=ExpectedMean36H,Time=36)
+DF42H<-data.frame(ExpectedMean=ExpectedMean42H,Time=42)
 DF48H<-data.frame(ExpectedMean=ExpectedMean2D,Time=48)
 
-DPdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF48H)
+if(Dep=='DP'){
+  DPdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF42H,DF48H)
+  SimulationDPdf<-data.frame(Time,Expected,Observed,Prob,sig)}
+if(Dep=='SB'){
+  SBdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF42H,DF48H)
+  SimulationSBdf<-data.frame(Time,Expected,Observed,Prob,sig)}
+}
 ```
 
 Explosion activity predominantly occurred during August and September 2019 at sites SB and DP, however higher explosion rates were detected at Site PP in January 2020. The continuous recording schedules at sites SB and DP allowed us to evaluate porpoise acoustic activity following explosions, whereas the duty cycled data from site PP prevented a similar analysis. Therefore, we investigated porpoise response to explosions using data from August and September 2019 from sites SB and DP. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (@fig-Pp_EX_presence). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. We used a permutation test to evaluate the relationship between porpoise acoustic activity and explosions, focusing only on nighttime echolocation activity because explosions were predominantly detected at night. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 hours at sites SB and DP, respectively (@fig-random).
@@ -638,7 +509,7 @@ Explosion activity predominantly occurred during August and September 2019 at si
 #| echo: false
 #| message: false
 #| label: fig-random
-#| fig-cap: The mean nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the colored lines and markers (SB=green, DP=purple), with asterisks indicating significant (p<0.05) differences from the expected distributions
+#| fig-cap: The mean expected nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the colored lines and markers (SB=green, DP=purple), with asterisks indicating significant (p<0.05) differences from the expected distributions
 #| fig-height: 6 
 
 library(gridExtra)
@@ -651,12 +522,11 @@ SBplot<-ggplot()+ geom_violin(data=SBdf,aes(as.factor(Time),ExpectedMean))+
   geom_point(data=SimulationSBdf,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
   geom_line(data=SimulationSBdf,aes(as.factor(Time),Expected,col='Expected'),group=1)+
   ggtitle('Site SB')+
-  xlab('Time (hours) following explosion')+ylab('Expected Mean')+
+  xlab('Time (hours) following explosion')+ylab('Mean Porpoise Presence')+
   scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
   scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolorSB,'gray'))+
   labs()+theme_bw()+theme(legend.position="none")
-# ggsave(filename=here('plots','permutation','SB_random.pdf'),
-       # plot=SBplot)
+
 
 DPplot<-ggplot()+ geom_violin(data=DPdf,aes(as.factor(Time),ExpectedMean))+
   geom_point(data=SimulationDPdf,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
@@ -664,33 +534,28 @@ DPplot<-ggplot()+ geom_violin(data=DPdf,aes(as.factor(Time),ExpectedMean))+
   geom_point(data=SimulationDPdf,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
   geom_line(data=SimulationDPdf,aes(as.factor(Time),Expected,col='Expected'),group=1)+
   ggtitle('Site DP')+
-  xlab('Time (hours) following explosion')+ylab('Expected Mean')+
+  xlab('Time (hours) following explosion')+ylab('Mean Porpoise Presence')+
   scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
   scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolorDP,'gray'))+
   labs()+theme_bw()+theme(legend.position="none")
-# ggsave(filename=here('plots','permutation','DP_random.pdf'),
-       # plot=DPplot)
+
 grid.arrange(SBplot,DPplot)
 ```
 
 ### Random Forest Classification
 
-The classification accuracy RF models for nighttime porpoise activity within 10-minute bins between August and September (*High* vs. *Absent*) was greater than chance (50%) at both sites SB and DP. The RF variable importance and overall relationships between predictor variables and porpoise presence were similar at sites SB and DP, so we focus on site SB in the main text and include figures and tables for RF results from site DP in the supplement. Variables for lunar illumination and minutes after sunset were the most important variables for predicting both classes (@fig-RF.Importance), after which the noise variables were consistently identified as more important than explosion variables. The importance of the timescale of the noise variables (median broadband level in the previous 10-minutes and previous hour) was similar, however the shortest time scale for the explosion variables (sum in the previous 10-minutes) was consistently the least important variable and not significant for predicting *High* or *Absent* classes at site SB. Overall, porpoise absence was associated with higher noise levels and more explosion activity (@fig-RF.Variables).
-
-![RF variable importance for porpoise absence at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.](images/SB_ImportanceClasses.png){#fig-RF.Importance fig-align="left"}
+The RF classification accuracy for nighttime porpoise activity within 10-minute bins between August and September (classes = *High* vs. *Absent*) was greater than chance (50%) at both sites SB and DP. The RF variable importance and overall relationships between predictor variables and porpoise presence were similar at sites SB and DP, so we focus on site SB in the main text and include figures and tables for RF results from site DP in the supplement. Variables for lunar illumination and minutes after sunset were the most important variables for predicting both classes (@fig-RF.Importance), after which the noise variables were consistently identified as more important than explosion variables. The importance of the timescale of the noise variables (median broadband level in the previous 10-minutes and previous hour) was similar, however the shortest time scale for the explosion variables (sum in the previous 10-minutes) was consistently the least important variable and not significant for predicting *High* or *Absent* classes at site SB.
 
 ```{r}
 #| echo: false
-#| warning: false
 #| message: false
-#| label: fig-RF.Variables
-#| fig-cap: Violin plots showing the distribution of RF important variables separated by Absent and High porpoise activity from site SB. The predictors are sorted from top left to lower right by their importance scores. 
-library(rfPermute)
+#| label: fig-RF.Importance
+#| fig-cap: RF variable importance for porpoise activity at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.
+#| fig-height: 6 
 
 load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
-plotImpPreds(RF.model.SB, SB, "response", size=.5)
-
+plotImportance(RF.model.SB, imp.type = c('absent','high activity'))
 ```
 
 {{< pagebreak >}}
@@ -699,11 +564,11 @@ plotImpPreds(RF.model.SB, SB, "response", size=.5)
 
 ## Co-occurrence of porpoises and explosions within a sanctuary
 
-We monitored a variety of porpoise habitat in Monterey Bay and document the co-occurrence of explosions and harbor porpoises within the Monterey Bay National Marine Sanctuary. Daily acoustic presence of harbor porpoises was documented at sites DP, SC, SB and MA, which indicates that these are important habitats for harbor porpoises, although differences in overall activity levels and patterns in acoustic behavior suggest that habitats may be used differently. Explosions were predominantly detected at night and during weekdays, aligning with other reports of seal bomb use in California purse seine fisheries [@meyer-loebbecke2015; @simonis2020; @krumpel2021]. When evaluating nighttime porpoise acoustic activity, we found that following explosions, porpoise acoustic activity is significantly reduced for about a day depending on the habitat (between 18-24 hours at site SB and 30-36 hours at site DP). Since free-ranging porpoises echolocate almost constantly [@akamatsu2007; @linnenschmidt2013], reductions in porpoise acoustic activity may be related to reduced foraging activity or displacement following explosions.
+We monitored a variety of porpoise habitats in Monterey Bay and document the co-occurrence of explosions and harbor porpoises within the Monterey Bay National Marine Sanctuary. Daily acoustic presence of harbor porpoises was documented at sites DP, SC, SB and MA, which indicates that these are important habitats for harbor porpoises, although differences in overall activity levels and patterns in acoustic behavior suggest that habitats may be used differently. SB appears to be an especially important foraging site, as indicated by the continuous daily presence of porpoises, and more rapid return of individuals following an explosion-related drop in activity. Explosions were predominantly detected at night and during weekdays, aligning with other reports of seal bomb use in California purse seine fisheries [@meyer-loebbecke2015; @simonis2020; @krumpel2021]. When evaluating nighttime porpoise acoustic activity, we found that following explosions, porpoise acoustic activity is significantly reduced for about a day depending on the habitat (between 18-24 hours at site SB and 30-36 hours at site DP). Since free-ranging porpoises echolocate almost constantly [@akamatsu2007; @linnenschmidt2013], reductions in porpoise acoustic activity may be related to reduced foraging activity or displacement following explosions.
 
-## Impact of reduced foraging/displacement following explosions
+## Impact of reduced foraging or displacement following explosions
 
-When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to reduced body mass and blubber loss. Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise [@pirotta2014]. If suitable prey is available, porpoises may be able to meet their energetic needs due to a generalist diet and ultra-high foraging rates, however minimizing disturbances will still be important for their health [@booth2020a]. The return of porpoise activity within one to two days following explosions suggests that resources associated with our study sites are important to the porpoises. Explosions during winter may be of particular concern because porpoises have higher energetic demands during these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), when water temperatures are the coldest and females have additional energetic demands, if pregnant. Harbor porpoises are associated with a fast pace of life (i.e. fast metabolism, short lifespan, solitary lifestyle), and population growth is more likely to be sensitive to reproduction than survival [@Read&Hohn1995]. More research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in @czapanskiy2021), but reduced foraging during winter is expected to result in reduced body mass and blubber thickness [@kastelein2019].
+When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to reduced body mass and blubber loss. Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise [@pirotta2014]. Due to their generalist diet and high foraging rates, porpoises may be able to meet their energetic needs if suitable prey are available; however, minimizing disturbances will still be important for their health [@booth2020a]. The return of porpoise activity within one to two days following explosions suggests that the study sites have important resources for the porpoises. Explosions during winter may be of particular concern because porpoises have higher energetic demands during these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), and actual explosion counts may have been higher since recordings were collected on a duty cycle at site PP. During winter, water temperatures are the coldest and females have additional energetic demands if pregnant. Harbor porpoises are associated with a fast pace of life (i.e. fast metabolism, short lifespan, solitary lifestyle), and the impact of reduced foraging success is more likely to affect reproduction than survival. <!--# Review Hohn and Brownell 1990 regarding low reproductive rates for CA porpoises -->More research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in @czapanskiy2021), but reduced foraging during winter is expected to result in reduced body mass and blubber thickness [@kastelein2019].
 
 The strength of permutation tests is that there is no assumption about the underlying distribution of the response variable, however the test is unable to consider multiple variables that may collectively contribute to animal behavior. We used random forest models to evaluate the predictive power of noise levels, and explosion activity and found that noise levels were more important for predicting porpoise activity than explosions. This suggests that porpoises may start to move away from fishery activity before the explosions are detonated. Further, the noise associated with seal bombs is likely not a novel signal for Monterey Bay harbor porpoises, as explosions have been detected at least as early as 2015 [@ryan2016]. The overall context within a soundscape, including vessel noise, the number and intensity of explosions may all impact how porpoises respond to disturbance, but separating the contribution of different factors will require a dedicated behavioral study capable of separating noise from vessels, explosions, and tracking porpoise movement. Future studies that include an array of instruments may be helpful to monitor porpoise activity across a gradient of exposure to explosions and vessel activity.
 
@@ -729,19 +594,14 @@ We are grateful to Aaron Thode and Taiki Sakai, for the thoughtful discussion an
 
 Random Forest Results from Site DP
 
-![RF variable importance for porpoise absence and high activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.](images/DP_ImportanceClasses.png){#fig-RF.ImportanceDP fig-align="left"}
-
 ```{r}
 #| echo: false
-#| warning: false
 #| message: false
-#| label: fig-RF.VariablesDP
-#| fig-cap: Violin plots showing the distribution of RF important variables separated by Absent and High porpoise activity at site DP. The predictors are sorted from top left to lower right by their importance scores. 
+#| label: fig-RF.Importance
+#| fig-cap: RF variable importance for porpoise activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.
+#| fig-height: 6 
 
 load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
-plotImpPreds(RF.model.DP, DP, "response", size=.5)
-
+plotImportance(RF.model.DP, imp.type = c('absent','high activity'))
 ```
-
-# 

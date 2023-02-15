@@ -53,13 +53,13 @@ for(d in 1:nrow(SunTimes)){
   }
 
 #Keep daytime or nighttime values
-DP<-filter(DP,Diel=="Night")
+DP<-dplyr::filter(DP,Diel=="Night")
 
 #Determine explosion presence on previous nights
 EXDays<-DP %>% 
   group_by(NightCount)%>%
-  summarize(EXpres=ifelse(sum(EXpres)>0,1,0))%>%
-  filter(EXpres==1)
+  summarize(EXpres=ifelse(sum(EXpres)>0,1,0)) %>%
+  dplyr::filter(EXpres==1)
 
 EXDays$EXPresYesterday<-EXDays$NightCount+1
 EXDays$EXPres2DaysAgo<-EXDays$NightCount+2
@@ -71,7 +71,7 @@ DP$EXPres2DaysAgo<- ifelse(DP$NightCount %in% c(EXDays$EXPres2DaysAgo),1,0)
 DP$MinSinceEX<-ifelse(DP$MinSinceEX>(12*60),12*60,DP$MinSinceEX)
 
 #Define response variable 
-DP$response<-as.factor(if_else(DP$PPM>=7,'high','absent'))
+DP$response<-as.factor(if_else(DP$PPM>=7,'high activity','absent'))
 DPmidlevels<-which(DP$PPM<7 & DP$PPM>0)
 DP<-DP[-DPmidlevels,]
 DP<-na.omit(DP)
@@ -111,7 +111,7 @@ DriftDB<-here('data','SB01_OdontoceteDetections_Events.sqlite3')
 sqlite <- dbDriver("SQLite")
 conn <- dbConnect(sqlite,DriftDB)
 Events <- dbReadTable(conn, "Click_Detector_OfflineEvents")
-Events <- filter(Events, eventType=="UO")
+Events <- dplyr::filter(Events, eventType=="UO")
 dbDisconnect(conn)
 Events$UTC<-as.POSIXct(Events$UTC,tz="UTC")
 
@@ -129,13 +129,13 @@ for(i in 1:nrow(Events)){
 SB$TtPres10<-dplyr::lag(SB$TtPres,1)
 
 #Keep daytime or nighttime values
-SB<-filter(SB,Diel=="Night")
+SB<-dplyr::filter(SB,Diel=="Night")
 
 #Determine explosion presence on previous nights
 EXDays<-SB %>% 
   group_by(NightCount)%>%
-  summarize(EXpres=ifelse(sum(EXpres)>0,1,0))%>%
-  filter(EXpres==1)
+  summarize(EXpres=ifelse(sum(EXpres)>0,1,0)) %>%
+  dplyr::filter(EXpres==1)
 
 EXDays$EXPresYesterday<-EXDays$NightCount+1
 EXDays$EXPres2DaysAgo<-EXDays$NightCount+2
@@ -147,7 +147,7 @@ SB$EXPres2DaysAgo<- ifelse(SB$NightCount %in% c(EXDays$EXPres2DaysAgo),1,0)
 SB$MinSinceEX<-ifelse(SB$MinSinceEX>(12*60),12*60,SB$MinSinceEX)
 
 #Define response variable 
-SB$response<-as.factor(if_else(SB$PPM>=7,'high','absent'))
+SB$response<-as.factor(if_else(SB$PPM>=7,'high activity','absent'))
 SBmidlevels<-which(SB$PPM<7 & SB$PPM>0)
 SB<-SB[-SBmidlevels,]
 SB<-na.omit(SB)
@@ -156,14 +156,15 @@ SB<-na.omit(SB)
 # Define variable combinations
 
 ```{r}
-covariate.list<-list(c('BBbestMedHour','BBbestMed10'),
-                     c('EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
-                     c('LIllum','MinAfterSunset','BBbestMedHour','BBbestMed10'),
-                     c('LIllum','MinAfterSunset','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
-                     c('LIllum','MinAfterSunset','BBbestMedHour','BBbestMed10','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
-                     c('BBbestMedHour','BBbestMed10','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
-                     c('LIllum','MinAfterSunset'),
-                     c(covariate.list[[5]],'TtPres10'))
+# covariate.list<-list(c('BBbestMedHour','BBbestMed10'),
+#                      c('EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
+#                      c('LIllum','MinAfterSunset','BBbestMedHour','BBbestMed10'),
+#                      c('LIllum','MinAfterSunset','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
+#                      c('LIllum','MinAfterSunset','BBbestMedHour','BBbestMed10','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
+#                      c('BBbestMedHour','BBbestMed10','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'),
+#                      c('LIllum','MinAfterSunset'),
+#                      c('LIllum','MinAfterSunset','BBbestMedHour','BBbestMed10','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday','TtPres10'))
+covariate.list<-list(c('LIllum','MinAfterSunset','BBbestMedHour','BBbestMed10','EXsum10','MinSinceEX','EXcumsumNight','EXPresYesterday'))
 ```
 
 ## Site DP: generate random forest
@@ -171,7 +172,7 @@ covariate.list<-list(c('BBbestMedHour','BBbestMed10'),
 ```{r}
 Dep<-'DP'
 
-for(c in 1:length(covariate.list)-1){
+for(c in 1:(length(covariate.list))){
 
   include.covars <- which(names(DP)%in%
                             covariate.list[[c]])
