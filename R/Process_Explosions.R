@@ -6,6 +6,9 @@
 #Follows guidance of ISO 18405 Underwater Acoustic Terminology   
 #data subfolder contains 20 wav files of explosions (1-second each) from Monterey Bay (Site SB) from August 2019 
 
+#Confirm Here Package knows where to look for code & data
+here::i_am('R/Process_Explosions.R')
+
 #Required Packages
 library(PamBinaries)
 library(seewave)
