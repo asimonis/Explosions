@@ -8,7 +8,6 @@
 #SEL is calculated on 100 ms window (integration time for mammalian hearing, and 
 #also includes multiple bubble pulses from underwater explosions)
 #Impulse Pressure is calculated based on duration
-#Kurtosis is no longer calculated due to short duration wav clips
   
 bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.050,bandpass_high_khz=47,cal,PlotClip=FALSE){
 
@@ -23,7 +22,7 @@ bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.050,bandpass_high_khz=
   WaveFilt <- bwfilter(WaveCal, f = sr, n =4, from = bandpass_low_khz *1000, to=bandpass_high_khz*1000,
                        output = "Sample",bandpass = TRUE)
   
- #  #1. Extract explosion based on defined time period (winLen_sec), starting 3 ms before explosion peak
+  #Extract explosion based on defined time period (winLen_sec), starting 3 ms before explosion peak
   PrePeak<-0.003*sr
   PostPeak<-(winLen_sec-0.003)*sr
   peakInd<-which.max(abs(WaveFilt))
@@ -74,33 +73,22 @@ bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.050,bandpass_high_khz=
   # RMS95<-20*log10(sqrt(sum(WaveFilt[begin:finish]^2)/(finish-begin)))
   
   ###################################################################################
-  #Sound Exposure Level, Impulse Pressure
+  #Impulse Pressure
   ImpdB<-10*log10(sum(abs(WaveDur95))/sr)
-  
-  #Kurtosis needs to be calculated over a minimum 30 s window so we don't calculate it for short explosion snippets
-  #SeeHamernik, R. P., Qiu, W., and Davis, B. (2003).
-  # " The effects of the amplitude distribution of equal energy exposures on
-  # noise-induced hearing loss: The kurtosis metric," 
-  # J. Acoust. Soc. Am. 114, 386-395. https://doi.org/10.1121/1.1582446
-  # Kurt<-kurtosis(WaveFilt)
   
   df<-cbind(df,PeakdB,PPdB,ImpdB)
   
-  #Time-based SEL (unweighted)
-  SELtime<-10*log10(sum(WaveSnippet^2)/sr)
-  df<-cbind(df,SELtime)
-  
   #Report spectral features with Window
-  #2. Apply Hann window 
+  #Apply Hann window 
   win <- hanning(length(WaveFilt))
   WaveWin <- win *  WaveFilt 
   
-  #3. Zero-pad
+  #Zero-pad
   Nfft0<-as.numeric(nextn(length(WaveWin),2))
   if(Nfft0>length(WaveWin)){
   WaveWin[(length(WaveWin)+1):Nfft0]<-0}
 
-  #4. Calculate spectral features on windowed time series
+  #Calculate spectral features on windowed time series
   SpecWin<-10*log10((Mod(fft(WaveWin))^2)/mean(win^2))
   SpecWin[!is.finite(SpecWin)] <- NA
   SpecWin<-SpecWin[1:(length(SpecWin)/2)]
@@ -109,12 +97,14 @@ bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.050,bandpass_high_khz=
   freq<-seq(from=res, to=sr/2,by=res)
   SignalSpec <- cbind(freq, SpecWin)
   
-  # # Finding 10/3 dB bandwidth - modified 'Q' function from seewave package
+  #Bandwidth using modified 'Q' function from seewave package
+  #10 dB bandwidth  
   dbBW10 <- data.frame(PAMpal:::Qfast(SignalSpec, f=sr, level=-10, plot=FALSE))
   colnames(dbBW10) <- c('Q_10dB', 'fmin_10dB', 'fmax_10dB', 'BW_10dB')
   dbBW10$centerHz_10dB <- dbBW10$fmax_10dB - (dbBW10$BW_10dB/2)
   df <- cbind(df, dbBW10)
-
+  
+  #3 dB bandwidth
   dbBW3 <- data.frame(PAMpal:::Qfast(SignalSpec, f=sr, level=-3, plot=FALSE))
   colnames(dbBW3) <- c('Q_3dB', 'fmin_3dB', 'fmax_3dB', 'BW_3dB')
   dbBW3$centerHz_3dB <- dbBW3$fmax_3dB - (dbBW3$BW_3dB/2)
@@ -139,8 +129,12 @@ bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.050,bandpass_high_khz=
     # abline(v=RMS3dBStop,col="green")
     readline(prompt="Press [enter] to continue")}
   
-  ##Sound Exposure Levels
-  #Weighted SEL calculations (without window)
+  #Sound Exposure Level
+  #Time-based SEL (unweighted)
+  SELtime<-10*log10(sum(WaveSnippet^2)/sr)
+  df<-cbind(df,SELtime)
+  
+  #Frequency-based SEL (audiogram weighted and without window function)
   Nfft<-as.numeric(length(WaveSnippet))
   res<-sr/Nfft
   f<-seq(from=res, to=sr/2,by=res)/1000
@@ -149,16 +143,14 @@ bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.050,bandpass_high_khz=
   PSD<-2*(abs(Spec[1:(Nfft/2)])^2) #half of FFT
   PSDdB<-10*log10(PSD) 
   
-  #Frequency-based SEL (unweighted)
-  SELfreq<-10*log10(sum(10^(PSDdB/10))/(Nfft*sr))
-  ##Don't convert to dB (Verify that this is the same as SELfreq)
-  SELfreqClearer<-10*log10(sum(PSD)/(Nfft*sr))
+  #Frequency-based SEL (Unweighted)
+  SELfreq<-10*log10(sum(PSD)/(Nfft*sr))
   df<-cbind(df,SELfreq)
   
+  #Frequency-based SEL (Weighted)
   #Apply weights to PSD
   PSDw<-WeightedSpec(f,PSD)
-  
-  #Weighted Frequency-based SEL
+  #Calculate SEL
   SELwLF<-10*log10(sum(10^(PSDw$PSDlf/10))/(Nfft*sr))#Convert to linear to integrate, then convert to dB
   SELwMF<-10*log10(sum(10^(PSDw$PSDmf/10))/(Nfft*sr))#Convert to linear to integrate, then convert to dB
   SELwHF<-10*log10(sum(10^(PSDw$PSDhf/10))/(Nfft*sr))#Convert to linear to integrate, then convert to dB
