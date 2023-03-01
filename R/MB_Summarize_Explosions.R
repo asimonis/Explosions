@@ -3,9 +3,10 @@ library(ggplot2)
 library(dplyr)
 library(suncalc)
 library(lubridate)
+library(here)
+library(viridis)
 
-
-setwd('F:/Analysis/Explosion Parameters/2022-01-27')
+setwd(here('data','Explosion Parameters'))
 EXFiles<-dir(pattern="Explosions.rda")
 
 EXDF<-data.frame()
@@ -19,35 +20,44 @@ EXDF$hms<-with_tz(EXDF$hms,tz="America/Los_Angeles")
 EXDF$Hour<-hour(EXDF$hms)
 EXDF$Date<-as.Date(EXDF$hms)
 EXDF$Month<-month(EXDF$hms)
+EXDF$Week<-factor(week(EXDF$hms),levels=c(seq(32,52,1),seq(1,9,1)))
+EXDF$Site<-factor(EXDF$Site,levels=c('DP','SC','SB','MA','PP'))
 
-
-MonthSummary <-EXDF %>%
-  group_by(Site,Month) %>%
-  summarize(EXSum = n())
-
-MonthSummary$Month<-factor(MonthSummary$Month,levels=c(8,9,10,11,12,1,2))
-ggplot(MonthSummary,aes(as.factor(Month),EXSum,fill=Site))+
-  geom_col(position = position_dodge2(width = 0.9, preserve = "single"))+
-  coord_flip()+theme_bw()
-
+# MonthSummary <-EXDF %>%
+#   group_by(Site,Month) %>%
+#   summarize(EXSum = n())
+# 
+# MonthSummary$Month<-factor(MonthSummary$Month,levels=c(8,9,10,11,12,1,2))
+# ggplot(MonthSummary,aes(as.factor(Month),EXSum,fill=Site))+
+#   geom_col(position = position_dodge2(width = 0.9, preserve = "single"))+
+#   coord_flip()+theme_bw()
+# 
+# Weekly<-EXDF %>%
+#   group_by(Site,Week,Month) %>%
+#   summarise(WeekCount = n()) %>%
+#   group_by(Site,Month,Week)%>%
+#   summarise(TotalEX = sum(WeekCount),
+#             EPW = length(which(WeekCount>0)),
+#             MaxPerWeek=max(WeekCount))
 
 Daily<-EXDF %>%
-  group_by(Site,Date,Month) %>%
+  group_by(Site,Date,Month,Week) %>%
   summarise(DayCount = n()) %>%
-  group_by(Site,Month)%>%
+  group_by(Site,Month,Week)%>%
   summarise(TotalEX = sum(DayCount),
             EPD = length(which(DayCount>0)),
             MaxPerDay=max(DayCount))
 
-EPDPlot<-ggplot(Daily,aes(as.factor(Month),EPD,fill=Site))+
+EPDPlot<-ggplot(Daily,aes(as.factor(Week),EPD,fill=Site))+
   geom_col(position = position_dodge2(width = 0.2, preserve = "single"))+
   coord_flip()+theme_bw()+xlab('Month')+ylab('Explosion Positive Days')+
   theme(axis.title = element_text(size=10),
         panel.grid.minor = element_line(colour = "gray90", size = 0.25),
-        panel.grid.major = element_line(colour = "gray80", size = 0.5))
+        panel.grid.major = element_line(colour = "gray80", size = 0.5))+
+  scale_fill_viridis(discrete = TRUE)+scale_x_discrete(drop=FALSE)
 
-ggsave('EPDPlot.pdf',EPDPlot,device='pdf',
-       path="G:/Analysis/Plots/Porpoise and Explosions/",
+ggsave(filename=paste0('EPDPlot',Sys.Date(),'.pdf'),EPDPlot,device='pdf',
+       path=here('plots','porpoise_explosion'),
        width=2,height=5,units="in")
 
 
