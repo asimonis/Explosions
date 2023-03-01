@@ -101,7 +101,7 @@ kable(DeploymentTable,escape=FALSE,booktabs=TRUE,
 
 The SoundTrap click detections were imported into the PAMGuard software [version 2.00.16e; @gillespie2009], and the click classifier module was used to identify potential harbor porpoise clicks. Analysts CHW and AES confirmed harbor porpoise clicks by reviewing the waveform, spectrum and Wigner plots, and defined acoustic events for groups of 3 or more harbor porpoise clicks. Separate events were defined following gaps of 10 or more minutes between click trains. Free-ranging porpoises echolocate almost constantly [@akamatsu2007; @linnenschmidt2013]; therefore, the number of click detections will increase non-linearly with increasing porpoise activity. We used a relative rather than absolute metric of echolocation activity and defined the presence or absence of harbor porpoise clicks for each 10-minute period with acoustic effort.
 
-There are at least 14 known odontocete species from four families which produce NBHF clicks, including *Delphinidae* [@kyhn2009; @kyhn2010; @götz2010], *Phocoenidae* [@au1999; @li2005], *Kogiidae* [@madsen2005a; @merkens2018], and *Pontoporiidae* [@melcón2012]. Of these species, only harbor porpoise and Dall's porpoise (*Phocoenoides dalli*) are known to occur in Monterey Bay, although Dall's porpoise are found almost exclusively in waters \>100m water depth which is beyond the expected detection range from our moorings. Considering all species known to produce NBHF clicks, only harbor porpoises have been observed in the shallow waters of Monterey Bay; therefore, all NBHF click detections in this dataset were attributed to harbor porpoises.
+There are at least 14 known odontocete species from four families which produce NBHF clicks, including *Delphinidae* [@kyhn2009; @kyhn2010; @götz2010], *Phocoenidae* [@au1999; @li2005], *Kogiidae* [@madsen2005a; @merkens2018], and *Pontoporiidae* [@melcón2012]. Of these species, only harbor porpoise and Dall's porpoise (*Phocoenoides dalli*) are known to occur in Monterey Bay, although Dall's porpoise are found almost exclusively in waters \>100m water depth [@jefferson1991] which is beyond the expected detection range from our moorings. Considering all species known to produce NBHF clicks, only harbor porpoises have been observed in the shallow waters of Monterey Bay; therefore, all NBHF click detections in this dataset were attributed to harbor porpoises.
 
 Harbor porpoises are known to avoid bottlenose dolphins (*Tursiops truncatus*) in Monterey Bay [@jacobson2015], so we evaluated one month (August 2019) of data from site SB to determine if the presence of dolphins influenced the porpoises' response to explosions or noise levels. Our 96 kHz sample rate did not capture the full bandwidth of free-ranging bottlenose dolphin echolocation clicks [20-120 kHz; @wahlberg2011]; however, the lower frequency energy of the clicks was still detectable. We used the Pamguard click detector module to detect clicks using a 4th order high-pass filter at 15 kHz with a 15 dB threshold. Free-ranging bottlenose dolphins use variable inter-click intervals, but median levels are expected to fall within the range of 50-200 ms [@jensen2009; @frasier2017], which would equate to 3,000-12,000 clicks within one 10-minute period for a single dolphin echolocating constantly. We omitted automatic click detections with inter-click-intervals greater than 400 ms which likely were false detections, and then identified potential dolphin events where at least 500 click detections were present within a 10-minute period.
 
@@ -117,7 +117,7 @@ In addition to noise from intense explosions, noise from lower intensity explosi
 
 We used a permutation test to evaluate the hypothesis that harbor porpoises change their acoustic behavior following explosions. The permutation test consists of a simulation in which the average porpoise presence is calculated during N random 10-minute time bins, where N equals the total number of bins with explosions present. This was repeated 10,000 times to simulate a distribution of the average porpoise presence, assuming there is no influence from explosions. We then compared the randomized distribution to the observed level of porpoise activity following times with explosions. Porpoise activity was examined following explosions in 4 hour intervals out to 2 days.
 
-Moving beyond a simple analysis of presence or absence of explosions, we used Random Forest (hereafter 'RF') models [@breiman2001; @breiman2001b] to examine the importance of noise from vessels and explosions on harbor porpoise activity using the R programming language [@rcoreteam2017] and the package *rfPermute* version 2.5.1 [@archer2022]. We used a binary response variable for porpoise activity in each 10-minute bin, with class *High* for bins with 7 or more porpoise positive minutes and class *Absent* when there were no porpoise positive minutes. These classes captured 88% of the observations periods. RF models included 1000 trees built from equal numbers of *High* and *Absent* cases (n=1/2 of smaller class size). Using a balanced sample size for each class prevents bootstrap oversampling and results in more accurate classification for the minority class. We evaluate prediction accuracy of both *High* and *Absent* classes among RF models built with a combination of variables which reflect explosion detections and vessel noise within the harbor porpoise range of best hearing captured in our recordings (16-48 kHz), as well as the time of night and lunar illumination which are both known to be important predictors of harbor porpoise behavior [@stedt2015; @osiecka2020; @dracott2022; @carlström2005; @brennecke2021] (@tbl-RFVariables).
+Moving beyond a simple analysis of presence or absence of explosions, we used Random Forest (hereafter 'RF') models [@breiman2001; @breiman2001b] to examine the importance of noise from vessels and explosions on harbor porpoise activity using the R programming language [@rcoreteam2017] and the package *rfPermute* version 2.5.1 [@archer2022]. We used a binary response variable for porpoise activity in each 10-minute bin, with class *High* for bins with 7 or more porpoise positive minutes and class *Absent* when there were no porpoise positive minutes. These classes captured 88% of the observations periods. RF models included 1000 trees built from equal numbers of *High* and *Absent* cases (n=1/2 of smaller class size). Using a balanced sample size for each class prevents bootstrap oversampling and results in more accurate classification for the minority class. We evaluate prediction accuracy of both *High* and *Absent* classes among RF models built with a combination of variables which reflect explosion detections and vessel noise within the harbor porpoise range of best hearing captured in our recordings (16-48 kHz), as well as the time of night and lunar illumination which are both known to be important predictors of harbor porpoise behavior [@stedt2015; @osiecka2020; @dracott2022; @carlström2005; @brennecke2021] (@tbl-RFVariables). Lunar illumination was not corrected for cloud cover, which can be extensive and persistent around Monterey Bay during summer months.
 
 ```{r}
 #| echo: false
@@ -501,6 +501,7 @@ if(Dep=='SB'){
   SBdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF42H,DF48H)
   SimulationSBdf<-data.frame(Time,Expected,Observed,Prob,sig)}
 }
+
 ```
 
 Explosion activity predominantly occurred during August and September 2019 at sites SB and DP, however higher explosion rates were detected at Site PP in January 2020. The continuous recording schedules at sites SB and DP allowed us to evaluate porpoise acoustic activity following explosions, whereas the duty cycled data from site PP prevented a similar analysis. Therefore, we investigated porpoise response to explosions using data from August and September 2019 from sites SB and DP. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (@fig-Pp_EX_presence). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. We used a permutation test to evaluate the relationship between porpoise acoustic activity and explosions, focusing only on nighttime echolocation activity because explosions were predominantly detected at night. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 hours at sites SB and DP, respectively (@fig-random).
@@ -553,6 +554,9 @@ The RF classification accuracy for nighttime porpoise activity within 10-minute 
 #| fig-cap: RF variable importance for porpoise activity at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.
 #| fig-height: 3 
 #| fig-width: 3
+#| 
+if (!require("pacman")) install.packages("pacman")
+suppressMessages(pacman::p_load(rfpermute,here))
 
 load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
@@ -569,11 +573,11 @@ We monitored a variety of porpoise habitats in Monterey Bay and document the co-
 
 ## Impact of reduced foraging or displacement following explosions
 
-When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to reduced body mass and blubber loss. Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise \[@pirotta2014\]. Due to their generalist diet and high foraging rates, porpoises may be able to meet their energetic needs if suitable prey are available; however, minimizing disturbances will still be important for their health \[@booth2020a\]. The return of porpoise activity within one to two days following explosions suggests that the study sites have important resources for the porpoises.
+When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to reduced body mass and blubber loss. Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise [@pirotta2014]. Due to their generalist diet and high foraging rates, porpoises may be able to meet their energetic needs if suitable prey are available; however, minimizing disturbances will still be important for their health [@booth2020a]. The return of porpoise activity within one to two days following explosions suggests that the study sites have important resources for the porpoises.
 
-Explosions during winter may be of particular concern because porpoises have higher energetic demands during these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), and actual explosion counts may have been higher since recordings were collected on a duty cycle at site PP. During winter, water temperatures are the coldest and females have additional energetic demands if pregnant. Reduced foraging during winter is expected to result in reduced body mass and blubber thickness \[@kastelein2019\], but more research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in @czapanskiy2021).
+Explosions during winter may be of particular concern because porpoises have higher energetic demands during these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), and actual explosion counts may have been higher since recordings were collected on a duty cycle at site PP. During winter, water temperatures are the coldest and females have additional energetic demands if pregnant. Reduced foraging during winter is expected to result in reduced body mass and blubber thickness [@kastelein2019], but more research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in @czapanskiy2021).
 
-The strength of permutation tests is that there is no assumption about the underlying distribution of the response variable, however the test is unable to consider multiple variables that may collectively contribute to animal behavior. We used random forest models to evaluate the predictive power of noise levels and explosion activity, and found that noise levels were more important for predicting porpoise activity than explosions. This suggests that porpoises may start to move away from fishery activity before the explosions are detonated. Further, the noise associated with seal bombs is likely not a novel signal for Monterey Bay harbor porpoises, as explosions have been detected at least as early as 2015 [@ryan2016]. Porpoises may also adjust their response to disturbance depending on other contextual details, including vessel class, vessel movement, and number and intensity of explosions. Separating the contribution of different factors will require a dedicated behavioral study capable of separating noise from vessels, explosions, and tracking porpoise movement. Future studies that include an array of instruments may be helpful to monitor porpoise activity across a gradient of exposure to explosions and vessel activity.
+The strength of permutation tests is that there is no assumption about the underlying distribution of the response variable, however the test is unable to consider multiple variables that may collectively contribute to animal behavior. We used random forest models to evaluate the predictive power of noise levels and explosion activity, and found that noise levels were more important for predicting porpoise activity than explosions. This suggests that porpoises may start to move away from fishery activity before the explosions are detonated. Further, the noise associated with seal bombs is likely not a novel signal for Monterey Bay harbor porpoises. In the late 1970s and early 1980s seal bombs were used to deter pinnipeds in many Southern California purse seine fisheries, and by at least one salmon farm operator at Davenport (one of our study sites) outside Monterey Bay [@miller1983]. Porpoises may have been exposed to episodic use of seal bombs for decades before 2015, when acoustic monitoring began in Monterey Bay and the first explosions were detected [@ryan2016]. Other important context to consider when evaluating the response of porpoises to seal bombs includes the class and movement of vessels, and number and intensity of explosions. Separating the contribution of different factors will require a dedicated behavioral study capable of separating noise from vessels, explosions, and tracking porpoise movement. Future studies that include an array of instruments may be helpful to monitor porpoise activity across a gradient of exposure to explosions and vessel activity.
 
 ## Explosion Metrics
 
@@ -600,7 +604,7 @@ Random Forest Results from Site DP
 ```{r}
 #| echo: false
 #| message: false
-#| label: fig-RF.Importance
+#| label: fig-RF.ImportanceDP
 #| fig-cap: RF variable importance for porpoise activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.
 #| fig-height: 3 
 #| fig-width: 3
@@ -608,4 +612,36 @@ Random Forest Results from Site DP
 load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
 plotImportance(RF.model.DP, imp.type = c('absent','high activity'))
+```
+
+Lunar Patterns in Porpoise Activity
+
+```{r}
+#| echo: false
+#| message: false
+#| label: fig-Pp.Lunar
+#| fig-cap: 'Average acoustic presence of porpoises in nighttime 10-minute bins by lunar illumination. Lunar illumination on scale 0-2$\\pi$, with 0=new moon, $\\pi$=full moon'
+#| fig-height: 3 
+#| fig-width: 3
+
+library(lunar)
+
+fullfiles<-list.files(path=here('data'),pattern='10min',full.names =TRUE)
+
+sapply(fullfiles, load, envir=globalenv())
+
+DP<-DP %>%
+  filter(Diel=="Night")
+SB<-SB %>%
+  filter(Diel=="Night")
+
+LunarDP<-ggplot(DP,aes(LIllum,PPpres))+geom_bar(stat="summary")+
+  ggtitle('Site DP')+theme_minimal()+
+  ylab("Mean porpoise presence")+xlab('Lunar Illumination')
+LunarSB<-ggplot(SB,aes(LIllum,PPpres))+geom_bar(stat="summary")+
+  ggtitle('Site SB')+theme_minimal()+
+  ylab("Mean porpoise presence")+xlab('Lunar Illumination')
+
+grid.arrange(LunarSB,LunarDP)
+
 ```
