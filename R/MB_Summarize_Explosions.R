@@ -52,11 +52,11 @@ EPDPlot<-ggplot(Daily,aes(as.factor(Week),EPD,fill=Site))+
   geom_col(position = position_dodge2(width = 0.2, preserve = "single"))+
   coord_flip()+theme_bw()+xlab('Month')+ylab('Explosion Positive Days')+
   theme(axis.title = element_text(size=10),
-        panel.grid.minor = element_line(colour = "gray90", size = 0.25),
-        panel.grid.major = element_line(colour = "gray80", size = 0.5))+
+        # panel.grid.minor = element_line(colour = "gray90", size = 0.25),
+        panel.grid.major = element_line(colour = "gray80", size = 0.25))+
   scale_fill_viridis(discrete = TRUE)+scale_x_discrete(drop=FALSE)
 
-ggsave(filename=paste0('EPDPlot',Sys.Date(),'.pdf'),EPDPlot,device='pdf',
+ggsave(filename=paste0('EPDPlot_',Sys.Date(),'.pdf'),EPDPlot,device='pdf',
        path=here('plots','porpoise_explosion'),
        width=2,height=5,units="in")
 
