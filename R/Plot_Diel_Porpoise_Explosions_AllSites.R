@@ -10,7 +10,7 @@ library(here)
 library(dplyr)
 
 DFDir<-here('data','full dataframes')
-savedir<-here('plots','porpoise_explosions')
+savedir<-here('plots','porpoise_explosion')
 ModelScale<-'10min'
 
 #Combine site data into a single dataframe
@@ -19,11 +19,11 @@ files<-dir(path=DFDir,pattern=ModelScale)
 setwd(DFDir)
 lapply(files,load,envir = .GlobalEnv)
 
-DP01<-DP %>%
+DP01<-DP01 %>%
   select(interval,PPpres,Site,Diel,EXpres)
 DP02<-DP02 %>%
   select(interval,PPpres,Site,Diel,EXpres)
-SB01<-SB %>%
+SB01<-SB01 %>%
   select(interval,PPpres,Site,Diel,EXpres)
 SB02<-SB02 %>%
   select(interval,PPpres,Site,Diel,EXpres)
@@ -46,7 +46,7 @@ pdf(file=paste0('Diel_Porpoise_Explosions_AllSites_',Sys.Date(),'.pdf'),8,5)
 ggplot(DF,aes(localDateTime,Date))+
   geom_tile(aes(fill=factor(Diel)))+scale_fill_manual(values=c("Day"="white","Night"="#9E9E9E50"))+
   new_scale("fill")+
-  geom_tile(aes(fill=factor(PPpres)),alpha=0.8)+
+  geom_tile(aes(fill=factor(PPpres)))+
   scale_fill_manual("Porpoise",values=c("0"='transparent',"1"="dodgerblue4"))+
   facet_grid(~Site)+
   new_scale("fill")+
@@ -65,7 +65,7 @@ png(file=paste0('Diel_Porpoise_Explosions_AllSites_',Sys.Date(),'.png'),width=8,
 ggplot(DF,aes(localDateTime,Date))+
   geom_tile(aes(fill=factor(Diel)))+scale_fill_manual(values=c("Day"="white","Night"="#9E9E9E50"))+
   new_scale("fill")+
-  geom_tile(aes(fill=factor(PPpres)),alpha=0.8)+
+  geom_tile(aes(fill=factor(PPpres)))+
   scale_fill_manual("Porpoise",values=c("0"='transparent',"1"="dodgerblue4"))+
   facet_grid(~Site)+
   new_scale("fill")+

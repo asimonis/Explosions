@@ -51,4 +51,9 @@ data/Explosion Parameters
 data/full dataframes
 data/*.rda
 data/*.sqlite3
-plots/
+plots/balanced random forest
+plots/explosion spectra
+plots/GAMs
+plots/map
+plots/permutation
+plots/random forest
