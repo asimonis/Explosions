@@ -56,7 +56,7 @@ ggplot(DF,aes(localDateTime,Date))+
                    date_labels="%H:%S",
                    timezone="US/Pacific")+
   xlab('Local Time (PST)')+
-  scale_y_date(date_breaks="4 weeks")+
+  scale_y_date(date_breaks="2 weeks",limits = c(min(DF$Date),max(DF$Date)))+
   theme_bw()+theme(legend.position="none")
 dev.off()
 

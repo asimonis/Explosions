@@ -1,0 +1,296 @@
+---
+title: "Explosion Metrics"
+author: "Anne Simonis"
+format: html
+editor: visual
+---
+
+## Introduction
+
+Example code is provided to show how to calculate common noise metrics relevant to marine mammal noise exposure, including audiogram weighted spectra for different marine mammal hearing groups. Where possible, we follow the guidance of ISO 18405 Underwater Acoustic Terminology.
+
+Example data includes 20 explosions that were output by Pamguard in 1-second WAV files.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#Required Packages
+if (!require("pacman")) install.packages("pacman")
+suppressMessages(pacman::p_load(PamBinaries,seewave,tuneR,PAMpal,PAMmisc,dplyr,lubridate,beepr,ggplot2,signal,here,suncalc,knitr,magrittr,flextable,kableExtra))
+
+#Define path to functions that we will use
+source(here('R', 'bombCalcs.r'))
+source(here('R', 'bombSpec.r'))
+source(here('R', 'NoiseSpec.r'))
+source(here('R', 'WeightedSpec.r'))
+
+#User-defined inputs
+#Soundtrap Calibration based on serial number of instrument + hydrophone: http://oceaninstruments.azurewebsites.net/App/#/%23 
+#Site DP01,SB01,DP02,SB02,SC01 = 177
+#MA01,PP01 = 178
+
+Dep<-'EX' #Deployment Name (Example)
+cal<-177   #Calibration value (dB) 
+cal<-10^(cal/20) #convert to linear value
+EXDir<-here('data','example explosions') #Folder where explosion wav files are saved
+
+DepFileName<-paste(Dep,'_Explosions.rda',sep="")
+DepFileSpecName<-paste(Dep,'_Explosions_Spec.rda',sep="")
+ParamsDir<-here('data',paste0('Explosion Parameters_',Sys.Date()))
+dir.create(ParamsDir)
+
+#List All Explosion Detections (1-sec wav file output by Pamguard)
+wavFiles<-list.files(path=EXDir,pattern='wav',full.names=TRUE,recursive=TRUE)
+
+#Calculate suite of features for each explosion
+DetDF<-lapply(wavFiles, function(x){
+  clip<-readWave(x)
+  bombParam<-bombCalcs(clip,winLen_sec=.1,bandpass_low_khz=.05,bandpass_high_khz=47,cal,PlotClip=FALSE)
+  bombParam<-select(bombParam,-fmin_10dB, -fmax_10dB,-Q_10dB, -Q_3dB, -fmin_3dB, -fmax_3dB)
+  bombParam$file<-basename(x)
+  bombParam
+})
+
+DetDF<-bind_rows(DetDF)
+
+#Calculate Explosion Spectra, bandpass filter 20-47000 Hz
+specData<-lapply(wavFiles, function(x){
+  clip<-readWave(x)
+  EXSpec<-bombSpec(clip,winLen_sec=1,cal,bandpass_low_khz=.020,bandpass_high_khz=47)
+})
+
+specNoise<-lapply(wavFiles, function(x){
+  clip<-readWave(x)
+  NoiseSpec<-NoiseSpec(clip,cal,winLen_sec=.1)
+})
+
+specMat <- matrix(NA, nrow = nrow(specData[[1]]), ncol = length(specData))
+specMatHF <- matrix(NA, nrow = nrow(specData[[1]]), ncol = length(specData))
+specMatNoise<-matrix(NA, nrow = nrow(specData[[1]]), ncol = length(specData))
+
+for (i in seq_along(specData)) {
+  specMat[,i] <- specData[[i]]$PSDdB
+  specMatHF[,i]<-specData[[i]]$PSDhf
+  specMatNoise[,i]<-specNoise[[i]]$PSDn
+}
+freq=specData[[1]]$freq
+
+#Add date/times to each detection from wav filename 
+Dates<-lapply(DetDF$file,function(x){
+  x<-substr(x,5,nchar(x)-4)
+  DateExp<-gsub('_','.',x)
+  Date=as_datetime(DateExp,format='%Y%m%d.%H%M%S')
+  DateDF<-data.frame(Date=Date)
+  DateDF$hms<-as.POSIXct(DateDF$Date,format="%Y-%m-%d",tz = "GMT")
+  DateDF$Date<-as.Date(DateDF$hms)
+  DateDF$Hour<-hour(DateDF$hms)
+  DateDF$Time<-strftime(DateDF$hms,format="%H:%M:%S",tz = "GMT")
+  DateDF
+})
+
+Dates<-bind_rows(Dates)
+DetDF<-cbind(Dates,DetDF)
+
+#Save parameters to central location
+setwd(ParamsDir)
+save(DetDF,file=DepFileName)
+save(list=c('freq','specMat','specMatHF','specMatNoise'),file=DepFileSpecName)
+beep(sound=1)
+
+#Cumulative SEL (not currently included, but leaving in as a reference)
+#Eq 3 units: dB re 1 uPa2s
+# SELcum<-10*log10(sum(10^(SELdB/10)))
+#If "N" explosions are the same SELss, then SELcum = SELss + 10*log10(N)
+```
+
+## **Results**
+
+```{r}
+#| echo: false
+#| label: tbl-ExampleMetrics
+#| tbl-cap: "Descriptive statistics of example explosion detections, including total explosions (N), explosion positive days (EPD), maximum number of explosions per day (Max~24h~) and per hour (Max~1h~), and percentage of explosions present during the night (% Night). The median values are shown for zero-to-peak sound pressure level (P~0-pk~, units=dB re 1 µPa), sound exposure level (L~E~, units=dB re 1 µPa^2^s), HF-weighted sound exposure level (L~E,W~, units=dB re 1 µPa^2^s), peak frequency (f~pk~, units=Hz), and duration (Dur, units=milliseconds). Maximum values are shown in parentheses. "
+#| message: false
+#| warning: false
+
+EXFiles<-dir(path=ParamsDir,
+             pattern="Explosions.rda",full.names = TRUE)
+
+EXDF<-data.frame()
+load(EXFiles)
+DetDF$Site<- 'Example'
+EXDF<-rbind(EXDF,DetDF)
+
+EXDF$hms<-with_tz(EXDF$hms,tz="America/Los_Angeles")
+EXDF$Hour<-hour(EXDF$hms)
+EXDF$Date<-as.Date(EXDF$hms)
+
+#Retrieve sunrise and sunset SunTimes
+lat = 36.986333
+lon = -122.199194
+startdate = as.POSIXct("2019-8-1", tz="America/Los_Angeles")
+enddate = as.POSIXct("2019-10-1", tz="America/Los_Angeles")
+
+date<-as.Date(seq(from=startdate,to=enddate,by="day"))
+SunTimes<-getSunlightTimes(date = date, lat = lat, lon = lon,keep = c( "sunrise", "sunset"), tz = "America/Los_Angeles")
+SunTimes$sunriseH<-hour(SunTimes$sunrise)
+SunTimes$sunsetH<-hour(SunTimes$sunset)
+
+#Assign day/night (diel) category to each time period
+EXDF$Diel<-NA 
+for(d in 1:nrow(SunTimes)){
+  #10min labels
+  DayInd<-which(EXDF$hms>SunTimes$sunrise[d] & EXDF$hms<SunTimes$sunset[d])
+  NightInd<-which(EXDF$hms>SunTimes$sunset[d] & EXDF$hms<SunTimes$sunrise[d+1])
+  
+  EXDF$Diel[DayInd]<-'Day'
+  EXDF$Diel[NightInd]<-'Night'
+  
+}
+
+#Summarize by hour and day
+Hourly<-EXDF %>%
+  group_by(Site,Date,Hour)%>%
+  summarise(HourCount=n(), cumSELhour = 10*log10(sum(10^(SELtime/10))))
+
+SELcumHour<-Hourly %>%
+  group_by(Site) %>%
+  summarize(SELcumHour = paste0(round(median(cumSELhour)),'\n','(',round(max(cumSELhour)),')'))
+
+Hourly<-Hourly %>%
+  group_by(Site) %>%
+  summarise(MPH = max(HourCount))
+
+Daily<-EXDF %>%
+  group_by(Site,Date) %>%
+  summarise(DayCount = n(),
+            cumSELday = 10*log10(sum(10^(SELtime/10))))
+
+SELcumDay<-Daily %>%
+  group_by(Site) %>%
+  summarize(SELcumDay = paste0(round(median(cumSELday)),'\n','(',round(max(cumSELday)),')'))
+
+Daily<-Daily %>%
+  summarise(TotalEX = sum(DayCount),
+            EPD = length(which(DayCount>0)),
+            MaxPerDay=max(DayCount))
+
+Overall<-EXDF %>%
+  group_by(Site) %>%
+  summarise(
+    PCT_Night=round(100*length(which(Diel=="Night"))/n()),
+    PeakdB = paste(round(median(PeakdB)),' (',round(max(PeakdB)),')',sep=""),
+    SEL    = paste(round(median(SELtime)),' (',round(max(SELtime)),')',sep=""),
+    SELhf  = paste(round(median(SELwHF)),' (', round(max(SELwHF)),')',sep=""),
+    Peak = paste(round(median(PeakFreq)),' (', round(max(PeakFreq)),')',sep=""),
+    Dur =  paste(1000*round(median(Dur95),3),' (', 1000*round(max(Dur95),3),')',sep=""))
+
+FinalTable<-merge(Daily,Hourly,by="Site")
+FinalTable<-merge(FinalTable,Overall,by="Site")
+
+#Define column headers
+colHeaders <-c('Site','N','EPD','Max~24h~','Max~1h~','% Night','L~P,0-pk~','L~E~','L~E,W~','f~pk~','Dur')
+
+kable(FinalTable,escape=FALSE,booktabs=TRUE,
+      col.names=colHeaders,format='pipe')
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| label: fig-Example_MeanSpec
+#| fig-cap: Mean spectrum (black line) and 95% confidence interval (gray shaded region) for example explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.
+#| fig-height: 6 
+#| warning: false
+
+setwd(ParamsDir)
+EXFiles<-dir(pattern="Spec.rda")
+
+for(f in 1:length(EXFiles)){
+  load(EXFiles[f])
+  Dep<-substr(EXFiles[f],1,2)
+  
+  freq<-freq*1000
+  #For sites sampled at 96 kHz
+  #Reduce spectra to 0-24 kHz
+  if(Dep %in% c('DP','SC','SB','EX')){
+    keep<-which(freq<24000)
+    freq<-freq[keep]
+    specMat<-specMat[keep,]
+    specMatHF<-specMatHF[keep,]
+    specMatNoise<-specMatNoise[keep,]
+  }
+  
+#Sites PP and MA were sampled at 48 kHz
+#Need to interpolate spectra
+#Create vector of frequncies 
+specMati<-matrix(nrow=32768,ncol=ncol(specMat))
+specMatHFi<-matrix(nrow=32768,ncol=ncol(specMatHF))
+specMatNoisei<-matrix(nrow=32768,ncol=ncol(specMatNoise))
+res<-0.7324219
+freqi<-seq(res,24000,length.out=32768)
+
+for(i in 1:ncol(specMat)){
+fSpec<-approxfun(freq,specMat[,i]) #Interpolation function for latitudes
+fSpecHF<-approxfun(freq,specMatHF[,i]) #
+fSpecNoise<-approxfun(freq,specMatNoise[,i]) 
+specMati[,i]<-fSpec(freqi)
+specMatHFi[,i]<-fSpecHF(freqi)
+specMatNoisei[,i]<-fSpecNoise(freqi)
+}
+
+if(f==1){
+AllSpec<-specMati
+AllSpecHF<-specMatHFi
+AllSpecNoise<-specMatNoisei
+}else{
+  AllSpec<-cbind(AllSpec,specMati)
+  AllSpecHF<-cbind(AllSpecHF,specMatHFi)
+  AllSpecNoise<-cbind(AllSpecNoise,specMatNoisei)
+}}
+  
+SpecMean <- 20 * log10(apply(AllSpec, 1, function(x) {
+  mean(10^(x/20),na.rm=TRUE)
+}))
+
+SpecPct <- 20 * log10(apply(AllSpec, 1, function(x) {
+  quantile(10^(x/20),probs=c(.1,.9),na.rm=TRUE)
+}))
+
+SpecMeanHF <- 20 * log10(apply(AllSpecHF, 1, function(x) {
+  mean(10^(x/20),na.rm=TRUE)
+}))
+
+SpecPctHF <- 20 * log10(apply(AllSpecHF, 1, function(x) {
+  quantile(10^(x/20),probs=c(.1,.9),na.rm=TRUE)
+}))
+
+SpecMeanNoise <- 20 * log10(apply(AllSpecNoise, 1, function(x) {
+  mean(10^(x/20),na.rm=TRUE)
+}))
+
+MeanSpec<-data.frame(freq=freqi,MeanSpec=SpecMean,Spec10=SpecPct[1,],
+                     Spec90=SpecPct[2,],NoiseSpec=SpecMeanNoise,
+                     MeanSpecHF=SpecMeanHF,Spec10HF=SpecPctHF[1,],Spec90HF=SpecPctHF[2,])
+
+minor_breaks <- rep(1:9, 5)*(10^rep(-0:4, each=9))
+breaks <- 10^(0:4)
+
+colors <- c("Unweighted" = "black", "HF-weighted" = "blue")
+
+MeanSpec$freq<-MeanSpec$freq
+MeanSpecPlot<-ggplot(MeanSpec,aes(freq,MeanSpec))+geom_line()+
+  geom_ribbon(aes(ymin=Spec10,ymax=Spec90),linetype=0,alpha=0.1)+
+  geom_line(aes(freq,NoiseSpec,color="Unweighted"),linetype="dashed")+
+  geom_line(aes(freq,MeanSpecHF,color="HF-weighted"))+
+  geom_ribbon(aes(ymin=Spec10HF,ymax=Spec90HF),linetype=0,alpha=0.1,fill="blue")+
+  scale_x_log10(breaks = breaks, minor_breaks = minor_breaks,limits=c(50,23000))+
+  scale_y_continuous(limits=c(80,225))+
+  labs(x = 'Frequency (Hz)',
+       y = expression(paste('Spectrum Level (dB re 1uPa'^2,'/Hz)',sep="")),
+       color = "") +
+  theme_bw()+
+  scale_color_manual(values = colors)
+
+MeanSpecPlot
+```

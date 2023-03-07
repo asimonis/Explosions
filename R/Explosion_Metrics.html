@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.2.280">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Anne Simonis">
+
+<title>Explosion Metrics</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1.6em;
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="Explosion_Metrics_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Explosion_Metrics_files/libs/quarto-html/quarto.js"></script>
+<script src="Explosion_Metrics_files/libs/quarto-html/popper.min.js"></script>
+<script src="Explosion_Metrics_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Explosion_Metrics_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Explosion_Metrics_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Explosion_Metrics_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Explosion_Metrics_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Explosion_Metrics_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Explosion_Metrics_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Explosion Metrics</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Anne Simonis </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+</header>
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Analytical methods used in Simonis et al.&nbsp;2023 “Reduced harbor porpoise (<i>Phocoena phocoena</i>) activity following seal bomb explosions in Monterey Bay, California”.</p>
+<p>Example code is provided to show how to calculate common noise metrics relevant to marine mammal noise exposure, including audiogram weighted spectra for different marine mammal hearing groups. Where possible, we follow the guidance of ISO 18405 Underwater Acoustic Terminology.</p>
+<p>Example data includes 20 explosions (1-second .wav files) from Monterey Bay (Site SB) from August 2019</p>
+<div class="cell">
+
+</div>
+</section>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results"><strong>Results</strong></h2>
+<p>Summary table of example explosion metrics</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="tbl-ExampleMetrics" class="anchored">
+<table class="table table-sm table-striped">
+<caption>Table&nbsp;1: Descriptive statistics of example explosion detections, including total explosions (N), explosion positive days (EPD), maximum number of explosions per day (Max<sub>24h</sub>) and per hour (Max<sub>1h</sub>), and percentage of explosions present during the night (% Night). The median values are shown for zero-to-peak sound pressure level (P<sub>0-pk</sub>, units=dB re 1 µPa), sound exposure level (L<sub>E</sub>, units=dB re 1 µPa<sup>2</sup>s), HF-weighted sound exposure level (L<sub>E,W</sub>, units=dB re 1 µPa<sup>2</sup>s), peak frequency (f<sub>pk</sub>, units=Hz), and duration (Dur, units=milliseconds). Maximum values are shown in parentheses.</caption>
+<colgroup>
+<col style="width: 8%">
+<col style="width: 3%">
+<col style="width: 4%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Site</th>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">EPD</th>
+<th style="text-align: right;">Max<sub>24h</sub></th>
+<th style="text-align: right;">Max<sub>1h</sub></th>
+<th style="text-align: right;">% Night</th>
+<th style="text-align: left;">L<sub>P,0-pk</sub></th>
+<th style="text-align: left;">L<sub>E</sub></th>
+<th style="text-align: left;">L<sub>E,W</sub></th>
+<th style="text-align: left;">f<sub>pk</sub></th>
+<th style="text-align: left;">Dur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Example</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">168 (177)</td>
+<td style="text-align: left;">142 (152)</td>
+<td style="text-align: left;">116 (135)</td>
+<td style="text-align: left;">280 (530)</td>
+<td style="text-align: left;">201 (372)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Plot mean spectrum of example explosions</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-Example_MeanSpec" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="Explosion_Metrics_files/figure-html/fig-Example_MeanSpec-1.png" class="img-fluid figure-img" width="672"></p>
+<p></p><figcaption class="figure-caption">Figure&nbsp;1: Mean spectrum (black line) and 95% confidence interval (gray shaded region) for example explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.</figcaption><p></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    target: function(trigger) {
+      return trigger.previousElementSibling;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+</body></html>
