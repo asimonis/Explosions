@@ -12,7 +12,7 @@ Example code is provided to show how to calculate common noise metrics relevant 
 Example data includes 20 explosions that were output by Pamguard in 1-second WAV files.
 
 ```{r}
-#| echo: false
+#| echo: true
 #| message: false
 #| warning: false
 #Required Packages
@@ -78,7 +78,7 @@ freq=specData[[1]]$freq
 
 #Add date/times to each detection from wav filename 
 Dates<-lapply(DetDF$file,function(x){
-  x<-substr(x,5,nchar(x)-4)
+  x<-substr(x,5,nchar(x)-8)
   DateExp<-gsub('_','.',x)
   Date=as_datetime(DateExp,format='%Y%m%d.%H%M%S')
   DateDF<-data.frame(Date=Date)
@@ -96,7 +96,6 @@ DetDF<-cbind(Dates,DetDF)
 setwd(ParamsDir)
 save(DetDF,file=DepFileName)
 save(list=c('freq','specMat','specMatHF','specMatNoise'),file=DepFileSpecName)
-beep(sound=1)
 
 #Cumulative SEL (not currently included, but leaving in as a reference)
 #Eq 3 units: dB re 1 uPa2s
@@ -151,27 +150,15 @@ for(d in 1:nrow(SunTimes)){
 #Summarize by hour and day
 Hourly<-EXDF %>%
   group_by(Site,Date,Hour)%>%
-  summarise(HourCount=n(), cumSELhour = 10*log10(sum(10^(SELtime/10))))
-
-SELcumHour<-Hourly %>%
-  group_by(Site) %>%
-  summarize(SELcumHour = paste0(round(median(cumSELhour)),'\n','(',round(max(cumSELhour)),')'))
-
-Hourly<-Hourly %>%
-  group_by(Site) %>%
-  summarise(MPH = max(HourCount))
+  summarise(HourCount=n())%>%
+  group_by(Site)%>%
+ summarise(MPH = max(HourCount))
 
 Daily<-EXDF %>%
   group_by(Site,Date) %>%
-  summarise(DayCount = n(),
-            cumSELday = 10*log10(sum(10^(SELtime/10))))
-
-SELcumDay<-Daily %>%
-  group_by(Site) %>%
-  summarize(SELcumDay = paste0(round(median(cumSELday)),'\n','(',round(max(cumSELday)),')'))
-
-Daily<-Daily %>%
-  summarise(TotalEX = sum(DayCount),
+  summarise(DayCount = n())%>%
+  group_by(Site)%>%
+ summarise(TotalEX = sum(DayCount),
             EPD = length(which(DayCount>0)),
             MaxPerDay=max(DayCount))
 
@@ -191,8 +178,7 @@ FinalTable<-merge(FinalTable,Overall,by="Site")
 #Define column headers
 colHeaders <-c('Site','N','EPD','Max~24h~','Max~1h~','% Night','L~P,0-pk~','L~E~','L~E,W~','f~pk~','Dur')
 
-kable(FinalTable,escape=FALSE,booktabs=TRUE,
-      col.names=colHeaders,format='pipe')
+kable(FinalTable,escape=FALSE,booktabs=TRUE,col.names=colHeaders,format='pipe')
 ```
 
 ```{r}
@@ -293,4 +279,5 @@ MeanSpecPlot<-ggplot(MeanSpec,aes(freq,MeanSpec))+geom_line()+
   scale_color_manual(values = colors)
 
 MeanSpecPlot
+beep(sound=1)
 ```
