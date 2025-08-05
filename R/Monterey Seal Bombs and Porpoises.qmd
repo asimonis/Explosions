@@ -90,7 +90,8 @@ Schedule<-c(rep('Continuous',3),rep('10/30',2))
 DeploymentTable<-data.frame(Site,Depth,Latitude,Longitude,STModel,FS,Schedule,DF$Begin,DF$Finish, DF$EffortDays)
 
 kable(DeploymentTable,escape=FALSE,booktabs=TRUE,
-      col.names=colHeaders,format='pipe')
+      col.names=colHeaders,format='pipe') %>% 
+  kable_styling(font_size = 8) # 
 ```
 
 ![Map showing the distribution of the Monterey Bay harbor porpoise stock (black horizontal lines show recognized stock boundaries). Darker blue shading is primary habitat (\<92 m) and medium blue shading shows the offshore extent of stock range. Isobaths in range map are 50, 200, and 1000 m. Filled circles show sites were acoustic data was collected. Inset map shows the west coast of the United States with a red arrow pointing to the Monterey Bay study area.](images/MB_Map.jpg){#fig-Map width="4in"}
@@ -255,7 +256,7 @@ files<-dir(path=here('data','full dataframes'),pattern='10min',full.names = T)
 for(f in 1:length(files)){
 load(files[f])}
 
-DF<-bind_rows(DP,DP02,MA,PP,SB,SB02,SC) %>%
+DF<-bind_rows(DP01,DP02,MA,PP,SB01,SB02,SC) %>%
 select(interval,Site) %>%
 mutate(Date=as.Date(interval))%>%
 group_by(Site)%>%
@@ -299,7 +300,8 @@ colHeaders <-c('Site','Effort Days','N','EPD','Max~24h~','Max~1h~','% Night','L~
 #  column_spec(1, bold = T)
 
 kable(FinalTable,escape=FALSE,booktabs=TRUE,
-      col.names=colHeaders,format='pipe')
+      col.names=colHeaders,format='pipe')%>% 
+  kable_styling(font_size = 8) # 
 ```
 
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283 Hz; @tbl-EXMetrics). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa^2^. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa^2^s. Accounting for the reduced low-frequency hearing abilities of harbor porpoises, the maximum HF-weighted SELs (L~E,W~) ranged from 120 to 140 dB re: 1 µPa^2^s, and on average were 26 dB lower than unweighted values.
@@ -313,6 +315,7 @@ The explosion detections were intense, broadband signals, with energy exceeding 
 ```{r}
 #| echo: false
 #| message: false
+#| warning: false
 
 #Required packages
 library(mgcv)
@@ -556,7 +559,7 @@ The RF classification accuracy for nighttime porpoise activity within 10-minute 
 #| fig-width: 3
 #| 
 if (!require("pacman")) install.packages("pacman")
-suppressMessages(pacman::p_load(rfpermute,here))
+suppressMessages(pacman::p_load(rfPermute,here))
 
 load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
@@ -597,38 +600,40 @@ The National Marine Fisheries Service released guidelines in 2020 that apply to 
 
 We are grateful to Aaron Thode and Taiki Sakai, for the thoughtful discussion and evaluation of explosion metrics, and Jim Carretta, for guidance regarding random forest classification models. The Monterey Bay Aquarium Research Institute generously provided support for field operations, and the skill and creativity of Captain Jared Figurski was essential for recovering moorings. We also would like to thank Katherine Whitaker, Stephanie Brodie, and Sarah Mallette for their help with field operations.
 
-# Supplemental Materials
+{{< pagebreak >}}
 
-Random Forest Results from Site DP
+# Supplemental Materials
 
 ```{r}
 #| echo: false
 #| message: false
+#| warning: false
 #| label: fig-RF.ImportanceDP
 #| fig-cap: RF variable importance for porpoise activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.
 #| fig-height: 3 
 #| fig-width: 3
+suppressMessages(pacman::p_load(rfPermute,here))
 
 load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
 plotImportance(RF.model.DP, imp.type = c('absent','high activity'))
 ```
 
-Lunar Patterns in Porpoise Activity
-
 ```{r}
 #| echo: false
-#| message: false
+#| message: FALSE
+#| warning: FALSE
+#| results: hide
 #| label: fig-Pp.Lunar
-#| fig-cap: 'Average acoustic presence of porpoises in nighttime 10-minute bins by lunar illumination. Lunar illumination on scale 0-2$\\pi$, with 0=new moon, $\\pi$=full moon'
+#| fig-cap: 'Average acoustic presence of porpoises in nighttime 10-minute bins by lunar illumination. Lunar illumination on scale 0-2$\pi$, with 0=new moon, $\pi$=full moon'
 #| fig-height: 3 
 #| fig-width: 3
 
-library(lunar)
+suppressMessages(pacman::p_load(lunar,ggplot2,gridExtra,patchwork))
 
 fullfiles<-list.files(path=here('data'),pattern='10min',full.names =TRUE)
 
-sapply(fullfiles, load, envir=globalenv())
+sapply(fullfiles, function(file) capture.output(load(file, envir = globalenv()), file = NULL))
 
 DP<-DP %>%
   filter(Diel=="Night")
@@ -637,11 +642,13 @@ SB<-SB %>%
 
 LunarDP<-ggplot(DP,aes(LIllum,PPpres))+geom_bar(stat="summary")+
   ggtitle('Site DP')+theme_minimal()+
-  ylab("Mean porpoise presence")+xlab('Lunar Illumination')
+  ylab("")+xlab('Lunar Illumination')
 LunarSB<-ggplot(SB,aes(LIllum,PPpres))+geom_bar(stat="summary")+
   ggtitle('Site SB')+theme_minimal()+
-  ylab("Mean porpoise presence")+xlab('Lunar Illumination')
+  ylab("")+xlab('Lunar Illumination')
 
-grid.arrange(LunarSB,LunarDP)
-
+combined_plot<-LunarDP+LunarSB+plot_layout(axes="collect_y") & labs(y="Mean porpoise presence")
+combined_plot
 ```
+
+{{< pagebreak >}}
