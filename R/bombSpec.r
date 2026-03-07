@@ -53,7 +53,7 @@ bombSpec<-function(clip,winLen_sec=1,cal,bandpass_low_khz=.020,bandpass_high_khz
   #Apply weights to PSD
   PSDw<-WeightedSpec(freq,SpecWin)
  
-  SignalSpec <- cbind(freq, PSDw)
+  SignalSpec <- data.frame(freq=freq, PSDw)
   
   return(SignalSpec) }
 

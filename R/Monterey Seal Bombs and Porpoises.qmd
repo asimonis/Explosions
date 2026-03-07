@@ -181,7 +181,7 @@ library(magrittr)
 library(flextable)
 library(kableExtra)
 
-EXFiles<-dir(path=here('data','Explosion Parameters'),
+EXFiles<-dir(path=here('data','Explosion Parameters_2026-03-06'),
              pattern="Explosions.rda",full.names = TRUE)
 
 EXDF<-data.frame()
@@ -269,7 +269,7 @@ Overall<-EXDF %>%
     SEL    = paste(round(median(SELtime)),' (',round(max(SELtime)),')',sep=""),
     SELhf  = paste(round(median(SELwHF)),' (', round(max(SELwHF)),')',sep=""),
     Peak = paste(round(median(PeakFreq)),' (', round(max(PeakFreq)),')',sep=""),
-    Dur =  paste(1000*round(median(Dur90),3),' (', 1000*round(max(Dur90),3),')',sep=""))
+    Dur =  paste(1000*round(median(Dur95),3),' (', 1000*round(max(Dur95),3),')',sep=""))
 
 FinalTable<-merge(Daily,Hourly,by="Site")
 FinalTable<-merge(FinalTable,Overall,by="Site")
@@ -304,7 +304,7 @@ kable(FinalTable,escape=FALSE,booktabs=TRUE,
 
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283 Hz; @tbl-EXMetrics). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa^2^. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa^2^s. Accounting for the reduced low-frequency hearing abilities of harbor porpoises, the maximum HF-weighted SELs (L~E,W~) ranged from 120 to 140 dB re: 1 µPa^2^s, and on average were 26 dB lower than unweighted values.
 
-![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.](images/MeanSpec_wHFweighting_96kHz_2022Jan27.png){#fig-MeanSpec fig-align="left" width="4in"}
+![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.](images/MeanSpec_wHFweighting_96kHz_2026-03-06.png){#fig-MeanSpec fig-align="left"}
 
 ## Relationship between porpoise activity, explosions, and ambient noise
 
