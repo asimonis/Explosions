@@ -9,8 +9,8 @@
 .Ruserdata
 
 #R Data files
-.rda
-.rdata
+*.rda
+*.rdata
 
 #Project databases
 .sqlite3
