@@ -3,6 +3,9 @@ title: "Seal bomb explosions disrupt harbor porpoise (<i>Phocoena phocoena</i>) 
 format: 
   pdf:
     toc: false
+    include-in-header:
+      text: |
+        \usepackage{float}
 crossref:
   fig-labels: arabic    
   tbl-labels: roman    
@@ -92,7 +95,9 @@ kable(DeploymentTable,escape=FALSE,booktabs=TRUE,
   kable_styling(font_size = 8) # 
 ```
 
-![Map showing the distribution of the Monterey Bay harbor porpoise stock (black horizontal lines show recognized stock boundaries). Darker blue shading is primary habitat (\<92 m) and medium blue shading shows the offshore extent of stock range. Isobaths in range map are 50, 200, and 1000 m. Filled circles show sites where acoustic data was collected. Inset map shows the west coast of the United States with a red arrow pointing to the Monterey Bay study area.](images/MB_Map.jpg){#fig-Map width="4in"}
+![Map showing the distribution of the Monterey Bay harbor porpoise stock (black horizontal lines show recognized stock boundaries). Darker blue shading is primary habitat (\<92 m) and medium blue shading shows the offshore extent of stock range. Isobaths in range map are 50, 200, and 1000 m. Filled circles show sites where acoustic data was collected. Inset map shows the west coast of the United States with a red arrow pointing to the Monterey Bay study area.](images/MB_Map.jpg){#fig-Map width="4in" fig-pos="H"}
+
+Alt text: Map of Monterey Bay, California, showing the geographic range of the harbor porpoise population. Primary habitat (\<92 m depth) is shaded dark blue and the broader offshore range in lighter blue, with isobaths at 50, 200, and 1000 m. Five acoustic monitoring sites (DP, SC, SB, MA, PP) are marked along the coastline, and an inset map shows the location of Monterey Bay on the U.S. west coast.
 
 ## Data Analysis
 
@@ -155,7 +160,9 @@ Porpoise echolocation was detected at all sites, although there were differences
 
 Diel patterns in echolocation activity were not consistent but rather varied by site. The difference between daytime and nighttime echolocation at each site was examined with Kruskal-Wallis rank sum tests. Echolocation activity was significantly higher during daytime at sites DP and MA (p\<2.2e^-16^ for each), and nighttime at sites SC (p=6.1e^-8^) and PP (p\<2.2e^-16^). At site SB, echolocation was slightly higher during the night but the difference was not significant (p=0.1). Lunar patterns were evident in echolocation activity, however the patterns were not consistent across all sites. For example, the peak in echolocation activity occurred during full moon phases at site SB and during the 1st quarter at site DP.
 
-![Presence of acoustic detections of harbor porpoises (blue boxes) and explosions (red boxes) on 10-minute timescale at each recording location (DP=Davenport, SC=Santa Cruz, SB=Sunset State Beach, MA=Marina, PP=Point Piños). Gray shaded regions indicate nighttime hours. Right panel shows explosion positive days (EPD) by week for each site (DP=purple, SC=blue, SB=dark green, MA=light green, PP=yellow).](images/Fig2.png){#fig-Pp_EX_presence}
+![Presence of acoustic detections of harbor porpoises (blue boxes) and explosions (red boxes) on 10-minute timescale at each recording location (DP=Davenport, SC=Santa Cruz, SB=Sunset State Beach, MA=Marina, PP=Point Piños). Gray shaded regions indicate nighttime hours. Right panel shows explosion positive days (EPD) by week for each site (DP=purple, SC=blue, SB=dark green, MA=light green, PP=yellow).](images/Fig2.png){#fig-Pp_EX_presence fig-pos="H"}
+
+Alt text: Time series plots showing 10-minute intervals of harbor porpoise acoustic detections (blue) and explosion events (red) across five monitoring sites. Grey shading indicates nighttime periods. Porpoise detections occur frequently across sites, while explosions are intermittent and clustered in time. A side panel shows the number of explosion-positive days per week at each site.
 
 Bottlenose dolphin acoustic events were identified during 11 nights across 88 ten-minute bins during August, 2019 at site SB. We used a random forest model to evaluate bottlenose dolphin presence as a predictor for *Absent* and *High* porpoise activity. The presence of dolphins was not determined to be an significant predictor of porpoise activity, therefore dolphins were not considered in the remainder of the analysis.
 
@@ -304,7 +311,9 @@ kable(FinalTable,escape=FALSE,booktabs=TRUE,
 
 The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; @fig-MeanSpec). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283 Hz; @tbl-EXMetrics). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa^2^. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa^2^s. Accounting for the reduced low-frequency hearing abilities of harbor porpoises, the maximum VHF-weighted SELs (L~E,W~) ranged from 127 to 145 dB re: 1 µPa^2^s, and on average were 22 dB lower than unweighted values.
 
-![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.](images/MeanSpec_wHFweighting_96kHz_2026-03-06.png){#fig-MeanSpec fig-align="left"}
+![Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.](images/MeanSpec_wHFweighting_96kHz_2026-03-06.png){#fig-MeanSpec fig-pos="H" fig-align="left"}
+
+Alt text: Frequency spectrum of explosion sounds showing mean sound levels (black line) with 95% confidence intervals (gray shading). A blue curve shows high-frequency weighting relevant to porpoise hearing, and a dashed line shows background noise before explosions. Explosion energy is highest at low frequencies and decreases with increasing frequency.
 
 ## Relationship between porpoise activity, explosions, and ambient noise
 
@@ -511,8 +520,9 @@ Explosion activity predominantly occurred during August and September 2019 at si
 #| echo: false
 #| message: false
 #| label: fig-random
-#| fig-cap: The mean expected nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the colored lines and markers (SB=green, DP=purple), with asterisks indicating significant (p<0.05) differences from the expected distributions
-#| fig-height: 6 
+#| fig-cap: 'The mean expected nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the colored lines and markers (SB=green, DP=purple), with asterisks indicating significant (p<0.05) differences from the expected distributions'
+#| fig-height: 5.5 
+#| fig-pos: H
 
 library(gridExtra)
 fillcolorDP='#482878FF'
@@ -545,6 +555,8 @@ DPplot<-ggplot()+ geom_violin(data=DPdf,aes(as.factor(Time),ExpectedMean))+
 grid.arrange(SBplot,DPplot)
 ```
 
+Alt text: Plot comparing observed and expected harbor porpoise presence over time following explosions at two sites (SB and DP). Observed presence (colored lines) is lower than expected immediately after explosions and gradually increases over 24-36 hours, with statistically significant reductions indicated at earlier time points.
+
 ### Random Forest Classification
 
 The RF classification accuracy for nighttime porpoise activity within 10-minute bins between August and September (classes = *High* vs. *Absent*) was greater than chance (50%) at both sites SB and DP. The RF variable importance and overall relationships between predictor variables and porpoise presence were similar at sites SB and DP, so we focus on site SB in the main text and include figures and tables for RF results from site DP in the supplement. Variables for lunar illumination and minutes after sunset were the most important variables for predicting both classes (@fig-RF.Importance), after which the noise and explosion variables had similarly ranked importance. The importance of the timescale of the noise variables (median sound level in the previous 10-minutes and previous hour) was similar, however the shortest time scale for the explosion variables (sum in the previous 10-minutes) was consistently the least important variable and not significant for predicting *High* or *Absent* classes at site SB.
@@ -554,11 +566,12 @@ The RF classification accuracy for nighttime porpoise activity within 10-minute 
 #| message: false
 #| warning: false
 #| label: fig-RF.Importance
-#| fig-cap: RF variable importance for porpoise activity at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars. Variable abbreviations are defined in Table 2. 
+#| fig-cap: 'RF variable importance for porpoise activity at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars. Variable abbreviations are defined in Table 2.'
 
 #| fig-height: 3 
 #| fig-width: 3
-#| 
+#| fig-pos: H
+
 if (!require("pacman")) install.packages("pacman")
 suppressMessages(pacman::p_load(rfPermute,here))
 
@@ -566,7 +579,7 @@ load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestM
 
 plotImportance(RF.model.SB, imp.type = c('absent','high activity'))
 ```
-
+Alt text: Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site SB. Variables related to time (minutes after sunset) and lunar illumination have the highest importance for both classes, followed by noise metrics and explosion-related variables. The number of explosions in the previous 10 minutes (EXsum10) has the lowest importance and is not a significant predictor, while statistically significant variables are highlighted in red.
 {{< pagebreak >}}
 
 # Discussion
@@ -613,15 +626,19 @@ We are grateful to Aaron Thode and Taiki Sakai, for the thoughtful discussion an
 #| message: false
 #| warning: false
 #| label: fig-RF.ImportanceDP
-#| fig-cap: RF variable importance for porpoise activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.
+#| fig-cap: 'RF variable importance for porpoise activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.'
 #| fig-height: 3 
 #| fig-width: 3
+#| fig-pos: H
+
 suppressMessages(pacman::p_load(rfPermute,here))
 
 load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
 
 plotImportance(RF.model.DP, imp.type = c('absent','high activity'))
 ```
+
+Alt text: Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site DP. Variables related to time (minutes after sunset) and lunar illumination have the highest importance for both classes, followed by noise metrics and explosion-related variables. The number of explosions in the previous 10 minutes (EXsum10) has low importance and  statistically significant variables are highlighted in red.
 
 ```{r}
 #| echo: false
@@ -632,6 +649,7 @@ plotImportance(RF.model.DP, imp.type = c('absent','high activity'))
 #| fig-cap: 'Average acoustic presence of porpoises in nighttime 10-minute bins by lunar illumination. Lunar illumination on scale 0-2$\pi$, with 0=new moon, $\pi$=full moon'
 #| fig-height: 3 
 #| fig-width: 3
+#| fig-pos: H
 
 suppressMessages(pacman::p_load(lunar,ggplot2,gridExtra,patchwork))
 
@@ -654,5 +672,6 @@ LunarSB<-ggplot(SB,aes(LIllum,PPpres))+geom_bar(stat="summary")+
 combined_plot<-LunarDP+LunarSB+plot_layout(axes="collect_y") & labs(y="Mean porpoise presence")
 combined_plot
 ```
+Alt text: Bar plots showing mean nighttime harbor porpoise presence across levels of lunar illumination (0=new moon, $\pi$=full moon) at two sites (DP and SB). Porpoise presence varies with lunar phase, with different patterns observed between the two sites.
 
 {{< pagebreak >}}
