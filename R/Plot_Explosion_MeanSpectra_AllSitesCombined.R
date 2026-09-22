@@ -19,7 +19,7 @@ for(f in 1:length(EXFiles)){
   #For sites sampled at 96 kHz
   #Reduce spectra to 0-24 kHz
   if(Dep %in% c('DP','SC','SB')){
-    keep<-which(freq<24000)
+    keep<-which(freq<=24000)
     freq<-freq[keep]
     specMat<-specMat[keep,]
     specMatHF<-specMatHF[keep,]
@@ -55,24 +55,24 @@ AllSpecNoise<-specMatNoisei
 }
 }
   
-SpecMean <- 20 * log10(apply(AllSpec, 1, function(x) {
-  mean(10^(x/20),na.rm=TRUE)
+SpecMean <- 10 * log10(apply(AllSpec, 1, function(x) {
+  mean(10^(x/10),na.rm=TRUE)
 }))
 
-SpecPct <- 20 * log10(apply(AllSpec, 1, function(x) {
-  quantile(10^(x/20),probs=c(.1,.9),na.rm=TRUE)
+SpecPct <- 10 * log10(apply(AllSpec, 1, function(x) {
+  quantile(10^(x/10),probs=c(.1,.9),na.rm=TRUE)
 }))
 
-SpecMeanHF <- 20 * log10(apply(AllSpecHF, 1, function(x) {
-  mean(10^(x/20),na.rm=TRUE)
+SpecMeanHF <- 10 * log10(apply(AllSpecHF, 1, function(x) {
+  mean(10^(x/10),na.rm=TRUE)
 }))
 
-SpecPctHF <- 20 * log10(apply(AllSpecHF, 1, function(x) {
-  quantile(10^(x/20),probs=c(.1,.9),na.rm=TRUE)
+SpecPctHF <- 10 * log10(apply(AllSpecHF, 1, function(x) {
+  quantile(10^(x/10),probs=c(.1,.9),na.rm=TRUE)
 }))
 
-SpecMeanNoise <- 20 * log10(apply(AllSpecNoise, 1, function(x) {
-  mean(10^(x/20),na.rm=TRUE)
+SpecMeanNoise <- 10 * log10(apply(AllSpecNoise, 1, function(x) {
+  mean(10^(x/10),na.rm=TRUE)
 }))
 
 MeanSpec<-data.frame(freq=freqi,MeanSpec=SpecMean,Spec10=SpecPct[1,],
