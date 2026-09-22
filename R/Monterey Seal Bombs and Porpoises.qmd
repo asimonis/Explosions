@@ -29,7 +29,7 @@ Small explosions ("seal bombs") have been used for decades in some California pu
 
 Anthropogenic noise can impact hearing, alter important behaviors or mask acoustic signals important to survival of marine mammals [@hildebrand2009; @nationalmarinefisheriesservice2018; @southall2019]. Harbor porpoises (*Phocoena phocoena*) have particularly sensitive hearing compared to other cetaceans [@lucke2009; @finneran2016; @southall2019; @kastelein2019b], making them a species of interest for assessing the impacts of anthropogenic sound [@dekeling2014]. Potential impacts of noise include auditory injury and behavioral disturbance, but measuring and understanding the energetic and population level consequences of disturbance is particularly challenging [@pirotta2019; @czapanskiy2021].
 
-Noise exposure may be associated with auditory injuries and hearing loss depending on the frequency, intensity, duration, and repetition rate of the sound (see review in @southall2019). Experiments with captive harbor porpoises have been used to investigate exposure thresholds for temporary threshold shift (TTS) from a variety of sound sources, including pile driving [@kastelein2015b; @kastelein2016], seismic air guns [@lucke2009; @kastelein2017; @kastelein2020], white noise [@kastelein2012a], and sonar signals [@kastelein2015; @kastelein2014a]. TTS at frequencies 4 and 8 kHz occurs after exposure to low frequency impulsive signals such as pile driving and seismic airguns [@kastelein2015a; @kastelein2017], and cumulative exposure to repetitive impulses can also influence the magnitude of TTS, as hearing may not recover completely between inter-pulse intervals [@finneran2010; @kastelein2014]. Overall, exposure limits at different frequencies track the shape of the porpoise audiogram, which suggests that frequency weighting is necessary to compare TTS thresholds from different sound sources [@tougaard2015]. @finneran2016 derived audiogram based weighting functions for noise criteria, and @nationalmarinefisheriesservice2018 adopted these criteria to establish thresholds for TTS in different marine mammal hearing groups. For "very high-frequency" (VHF) cetaceans, including harbor porpoises, the @nationalmarinefisheriesservice2018 TTS threshold for impulsive signals can be defined by the sound exposure level (SEL or L~E~; 140 dB re 1 *μ*Pa^2^ s) or peak sound pressure level (peak SPL; 196 dB re 1 *μ*Pa). Since then, additional research into porpoise TTS has provided further support for the weighted SEL threshold for impulsive sounds [@tougaard2022].
+Noise exposure may be associated with auditory injuries and hearing loss depending on the frequency, intensity, duration, and repetition rate of the sound (see review in @southall2019). Experiments with captive harbor porpoises have been used to investigate exposure thresholds for temporary threshold shift (TTS) from a variety of sound sources, including pile driving [@kastelein2015a; @kastelein2016], seismic air guns [@lucke2009; @kastelein2017; @kastelein2020], white noise [@kastelein2012a], and sonar signals [@kastelein2015; @kastelein2014a]. TTS at frequencies 4 and 8 kHz occurs after exposure to low frequency impulsive signals such as pile driving and seismic airguns [@kastelein2015a; @kastelein2017], and cumulative exposure to repetitive impulses can also influence the magnitude of TTS, as hearing may not recover completely between inter-pulse intervals [@finneran2010; @kastelein2014]. Overall, exposure limits at different frequencies track the shape of the porpoise audiogram, which suggests that frequency weighting is necessary to compare TTS thresholds from different sound sources [@tougaard2015]. @finneran2016 derived audiogram based weighting functions for noise criteria, and @nationalmarinefisheriesservice2018 adopted these criteria to establish thresholds for TTS in different marine mammal hearing groups. For "very high-frequency" (VHF) cetaceans, including harbor porpoises, the @nationalmarinefisheriesservice2018 TTS threshold for impulsive signals can be defined by the sound exposure level (SEL or L~E~; 140 dB re 1 *μ*Pa^2^ s) or peak sound pressure level (peak SPL; 196 dB re 1 *μ*Pa). Since then, additional research into porpoise TTS has provided further support for the weighted SEL threshold for impulsive sounds [@tougaard2022].
 
 In addition to auditory injury, there have been many studies that show strong behavioral responses from porpoises to the broadband impulses produced by seismic airgun arrays [@thompson2013; @pirotta2014; @sarnocinska2020] and pile driving [@tougaard2009; @dähne2013; @brandt2018]. The predominant energy in these types of signals occurs below 250 Hz, well below the range of best hearing for harbor porpoises (4-150 kHz; @kastelein2010). All frequencies are not perceived equally well, and there is growing evidence that porpoises mainly respond to the higher frequency (\>1 kHz) components of airgun and pile driving impulses [@dyndo2015; @kastelein2019a; @dähne2017]. Free-ranging porpoises exposed to high-intensity impulsive sound may stop echolocation, avoid sound sources [@tougaard2009; @thompson2013; @pirotta2014; @sarnocinska2020] or dive more deeply [@vanbeest2017].
 
@@ -111,7 +111,7 @@ Harbor porpoises are known to avoid bottlenose dolphins (*Tursiops truncatus*) i
 
 A subset of likely seal-bomb explosions were manually identified in long-term spectral averages (2 second, 23 Hz averaging bins) of acoustic data from this study. A preliminary review of the explosion characteristics was used to specify settings in the PAMGuard energy sum detector, which was then used to identify similar signals throughout the entire dataset. The energy sum detector used 1024 point spectrograms and frequency bounds of 0-10 kHz. Detections were triggered when the threshold exceeded 0.7 for up to 0.4 seconds, and the minimum inter-detection-interval was set to 0.5 seconds. This detector was designed to identify intense, clear explosions, but likely would not detect faint or distant explosions. One analyst (AES) verified each detection by visually and aurally reviewing spectrograms of 1 second sound clips in the SoundSort software [@macaulay2020a].
 
-A suite of temporal and spectral features were calculated for each detection using custom software in R [@rcoreteam2017]. The full system response was accounted for using the calibration values provided by the manufacturer (Ocean Instruments NZ). Acoustic terminology and calculations follow ISO 18405 Underwater Acoustics (ISO 2017), and SELs were calculated over a 100-ms time window, which approximates the integration time of mammalian ears and includes multiple bubble pulses associated with underwater explosions [@tougaard2015a; @wiggins2019; @Madsen2005a].
+A suite of temporal and spectral features were calculated for each detection using custom software in R [@rcoreteam2017]. The full system response was accounted for using the calibration values provided by the manufacturer (Ocean Instruments NZ). Acoustic terminology and calculations follow ISO 18405 Underwater Acoustics (ISO 2017), and SELs were calculated over a 100-ms time window, which approximates the integration time of mammalian ears and includes multiple bubble pulses associated with underwater explosions [@tougaard2015; @wiggins2019; @Madsen2005a].
 
 Weighted SELs were also calculated for the very high-frequency (VHF) marine mammal hearing group, using the audiogram-weighting described by [@service2024]. We calculated spectra for each explosion and applied the spectrum (multi-frequency) weighting factor adjustment, which provides a metric more realistic to an animal's perception when compared to metrics corrected by a single value. Usually, a window function is applied to a signal before calculating the spectrum in order to reduce leakage into adjacent frequency bins, and the average power of the window is used to correct the impact of windowing [@welch1967]. However, for impulsive signals such as explosions where the energy is not distributed evenly throughout the signal, this correction factor will over-correct the power in the spectrum. Because SELs are important metrics considered in noise regulations, we wanted to ensure that we report the most accurate SEL for each explosion. Therefore, we chose to omit the window function when calculating weighted SELs. We acknowledge that by omitting the window function there may be some spectral leakage, which is acceptable when calculating a SEL from the frequency domain. The weights for neighboring frequency bins are very similar (based on a smooth audiogram function), and once integrated, any spectral leakage will be irrelevant. For metrics where spectral leakage may be consequential (e.g. peak frequency, center frequency, bandwidth), we first center the signal, apply a Hann window and zero-pad before calculating the spectrum for each explosion.
 
@@ -579,8 +579,8 @@ load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestM
 
 plotImportance(RF.model.SB, imp.type = c('absent','high activity'))
 ```
-Alt text: Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site SB. Variables related to time (minutes after sunset) and lunar illumination have the highest importance for both classes, followed by noise metrics and explosion-related variables. The number of explosions in the previous 10 minutes (EXsum10) has the lowest importance and is not a significant predictor, while statistically significant variables are highlighted in red.
-{{< pagebreak >}}
+
+Alt text: Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site SB. Variables related to time (minutes after sunset) and lunar illumination have the highest importance for both classes, followed by noise metrics and explosion-related variables. The number of explosions in the previous 10 minutes (EXsum10) has the lowest importance and is not a significant predictor, while statistically significant variables are highlighted in red. {{< pagebreak >}}
 
 # Discussion
 
@@ -608,70 +608,43 @@ In this study, the maximum VHF weighted SEL (145 dB re: 1 µPa^2^s) exceeded the
 
 ## Future monitoring & management
 
-The National Marine Fisheries Service released guidelines in 2020 that apply to the use of seal bombs as acoustic deterrents [@NMFS2020]. These guidelines require visual monitoring prior to deploying explosives during fishery operations, and explicitly prohibit explosions at night or in times of low visibility (\<100 yards), when cetaceans are sighted within the area, and include certain limitations on distance and timing when used around pinnipeds. The vast majority of explosions detected in this study occurred at night. An 11-year study from 2005 to 2016 in the Southern California Bight also observed predominant nighttime explosions, and showed a strong correlation between explosions and the market squid fishery that predominantly fishes at night [@krumpel2021]. Assuming the timing of fishery operations does not change and compliance levels are adequate, the NMFS acoustic deterrent guidelines should reduce a large source of noise exposure for porpoises by eliminating nighttime explosions. This study addresses a 2017 recommendation of cataloging seal bomb use, made by the Ocean Noise Working Group of NOAA's Monterey Bay National Marine Sanctuary Advisory Council, with the ultimate goal of minimizing impacts to natural resources. Future acoustic monitoring will be useful to evaluate compliance within the fishery and the effect of noise on porpoise behavior, and regular surveys are essential to track population trends and potential impacts of disturbance.dgements
+The National Marine Fisheries Service released guidelines in 2020 that apply to the use of seal bombs as acoustic deterrents [@NMFS2020]. These guidelines require visual monitoring prior to deploying explosives during fishery operations, and explicitly prohibit explosions at night or in times of low visibility (\<100 yards), when cetaceans are sighted within the area, and include certain limitations on distance and timing when used around pinnipeds. The vast majority of explosions detected in this study occurred at night. An 11-year study from 2005 to 2016 in the Southern California Bight also observed predominant nighttime explosions, and showed a strong correlation between explosions and the market squid fishery that predominantly fishes at night [@krumpel2021]. Assuming the timing of fishery operations does not change and compliance levels are adequate, the NMFS acoustic deterrent guidelines should reduce a large source of noise exposure for porpoises by eliminating nighttime explosions. This study addresses a 2017 recommendation of cataloging seal bomb use, made by the Ocean Noise Working Group of NOAA's Monterey Bay National Marine Sanctuary Advisory Council, with the ultimate goal of minimizing impacts to natural resources. Future acoustic monitoring will be useful to evaluate compliance within the fishery and the effect of noise on porpoise behavior, and regular surveys are essential to track population trends and potential impacts of disturbance.
+
+# Supplemental Materials
+
+The following supplementary material is available at ICESJMS online.
+
+Code and data are available at <https://doi.org/10.5281/zenodo.19520593>
+
+Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site DP.
+
+Bar plots showing mean nighttime harbor porpoise presence across levels of lunar illumination (0=new moon, $\pi$=full moon) at two sites (DP and SB).
+
+{{< pagebreak >}}
+
+# Acknowledgements
 
 We are grateful to Aaron Thode and Taiki Sakai, for the thoughtful discussion and evaluation of explosion metrics, and Jim Carretta, for guidance regarding random forest classification models. The Monterey Bay Aquarium Research Institute generously provided support for field operations, and the skill and creativity of Captain Jared Figurski was essential for recovering moorings. We also would like to thank Katherine Whitaker, Stephanie Brodie, and Sarah Mallette for their help with field operations.
+
+# Author contributions
+
+Anne E. Simonis (Conceptualization \[lead\], Investigation \[lead\], Formal analysis \[lead\], Writing - original draft \[lead\], Writing - review & editing \[lead\]), Karin A. Forney (Conceptualization \[equal\], Resources \[equal\], Formal analysis \[equal\], Writing -review & editing \[equal\]), Cory Hom-Weaver (Formal analysis \[equal\], Writing - review & editing \[equal\]), Tetyana Margolina (Conceptualization \[equal\], Formal analysis \[equal\], Writing -review & editing \[equal\]), John Joseph (Conceptualization \[equal\], Formal analysis \[equal\], Writing -review & editing \[equal\]), Andrew DeVogelaere (Conceptualization \[equal\], Writing - review & editing \[equal\]), John Ryan (Conceptualization \[equal\], Resources \[equal\], Writing - review & editing \[equal\]), Shannon Rankin (Conceptualization \[equal\], Funding acquisition \[lead\], Supervision \[lead\], Writing - review & editing \[equal\])
+
+# AI use policy
+
+No AI was used in the production of this study.
+
+# Conflicts of interest
+
+The authors have no conflicts of interest to declare.
+
+# Funding
+
+Funding is provided in part by NOAA's Ocean Acoustics Program, and the US Department of the Interior, BOEM, Environmental Studies Program, Washington, DC through Interagency Agreement (IAA) M17PG00025 with NOAA/National Marine Fisheries Southwest Fisheries Science Center, and the US Department of Navy US Pacific Fleet through IAA N00070-18-MP-4C560.
 
 # References
 
 ::: {#refs}
 :::
-
-{{< pagebreak >}}
-
-# Supplemental Materials
-
-```{r}
-#| echo: false
-#| message: false
-#| warning: false
-#| label: fig-RF.ImportanceDP
-#| fig-cap: 'RF variable importance for porpoise activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.'
-#| fig-height: 3 
-#| fig-width: 3
-#| fig-pos: H
-
-suppressMessages(pacman::p_load(rfPermute,here))
-
-load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
-
-plotImportance(RF.model.DP, imp.type = c('absent','high activity'))
-```
-
-Alt text: Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site DP. Variables related to time (minutes after sunset) and lunar illumination have the highest importance for both classes, followed by noise metrics and explosion-related variables. The number of explosions in the previous 10 minutes (EXsum10) has low importance and  statistically significant variables are highlighted in red.
-
-```{r}
-#| echo: false
-#| message: FALSE
-#| warning: FALSE
-#| results: hide
-#| label: fig-Pp.Lunar
-#| fig-cap: 'Average acoustic presence of porpoises in nighttime 10-minute bins by lunar illumination. Lunar illumination on scale 0-2$\pi$, with 0=new moon, $\pi$=full moon'
-#| fig-height: 3 
-#| fig-width: 3
-#| fig-pos: H
-
-suppressMessages(pacman::p_load(lunar,ggplot2,gridExtra,patchwork))
-
-fullfiles<-list.files(path=here('data'),pattern='10min',full.names =TRUE)
-
-sapply(fullfiles, function(file) capture.output(load(file, envir = globalenv()), file = NULL))
-
-DP<-DP %>%
-  filter(Diel=="Night")
-SB<-SB %>%
-  filter(Diel=="Night")
-
-LunarDP<-ggplot(DP,aes(LIllum,PPpres))+geom_bar(stat="summary")+
-  ggtitle('Site DP')+theme_minimal()+
-  ylab("")+xlab('Lunar Illumination')
-LunarSB<-ggplot(SB,aes(LIllum,PPpres))+geom_bar(stat="summary")+
-  ggtitle('Site SB')+theme_minimal()+
-  ylab("")+xlab('Lunar Illumination')
-
-combined_plot<-LunarDP+LunarSB+plot_layout(axes="collect_y") & labs(y="Mean porpoise presence")
-combined_plot
-```
-Alt text: Bar plots showing mean nighttime harbor porpoise presence across levels of lunar illumination (0=new moon, $\pi$=full moon) at two sites (DP and SB). Porpoise presence varies with lunar phase, with different patterns observed between the two sites.
 
 {{< pagebreak >}}

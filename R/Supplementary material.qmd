@@ -1,0 +1,73 @@
+---
+title: "Seal bomb explosions disrupt harbor porpoise (<i>Phocoena phocoena</i>) echolocation in Monterey Bay"
+format: 
+  pdf:
+    toc: false
+    include-in-header:
+      text: |
+        \usepackage{float}
+crossref:
+  fig-labels: arabic    
+  tbl-labels: roman    
+  subref-labels: alpha a 
+editor: visual
+csl: frontiers-in-marine-science.csl
+---
+
+# Supplemental material
+
+The following supplementary material is available at ICESJMS online. Code and data are available at <https://doi.org/10.5281/zenodo.19520593>
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| label: fig-RF.ImportanceDP
+#| fig-cap: 'RF variable importance for porpoise activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.'
+#| fig-height: 3 
+#| fig-width: 3
+#| fig-pos: H
+
+suppressMessages(pacman::p_load(rfPermute,here))
+
+load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
+
+plotImportance(RF.model.DP, imp.type = c('absent','high activity'))
+```
+
+Alt text: Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site DP. Variables related to time (minutes after sunset) and lunar illumination have the highest importance for both classes, followed by noise metrics and explosion-related variables. The number of explosions in the previous 10 minutes (EXsum10) has low importance and statistically significant variables are highlighted in red.
+
+```{r}
+#| echo: false
+#| message: FALSE
+#| warning: FALSE
+#| results: hide
+#| label: fig-Pp.Lunar
+#| fig-cap: 'Average acoustic presence of porpoises in nighttime 10-minute bins by lunar illumination. Lunar illumination on scale 0-2$\pi$, with 0=new moon, $\pi$=full moon'
+#| fig-height: 3 
+#| fig-width: 3
+#| fig-pos: H
+
+suppressMessages(pacman::p_load(lunar,ggplot2,gridExtra,patchwork,dplyr))
+
+fullfiles<-list.files(path=here('data'),pattern='10min',full.names =TRUE)
+
+sapply(fullfiles, function(file) capture.output(load(file, envir = globalenv()), file = NULL))
+
+DP<-DP %>%
+  filter(Diel=="Night")
+SB<-SB %>%
+  filter(Diel=="Night")
+
+LunarDP<-ggplot(DP,aes(LIllum,PPpres))+geom_bar(stat="summary")+
+  ggtitle('Site DP')+theme_minimal()+
+  ylab("")+xlab('Lunar Illumination')
+LunarSB<-ggplot(SB,aes(LIllum,PPpres))+geom_bar(stat="summary")+
+  ggtitle('Site SB')+theme_minimal()+
+  ylab("")+xlab('Lunar Illumination')
+
+combined_plot<-LunarDP+LunarSB+plot_layout(axes="collect_y") & labs(y="Mean porpoise presence")
+combined_plot
+```
+
+Alt text: Bar plots showing mean nighttime harbor porpoise presence across levels of lunar illumination (0=new moon, $\pi$=full moon) at two sites (DP and SB). Porpoise presence varies with lunar phase, with different patterns observed between the two sites.

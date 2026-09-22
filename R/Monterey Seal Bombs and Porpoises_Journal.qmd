@@ -1,0 +1,738 @@
+---
+title: "Seal bomb explosions disrupt harbor porpoise (*Phocoena phocoena*) echolocation in Monterey Bay"
+format:
+  docx:
+    toc: false
+    reference-doc: custom-reference.docx
+editor: visual
+bibliography: references.bib
+csl: frontiers-in-marine-science.csl
+crossref:
+  fig-title: Figure
+  fig-labels: arabic
+  tbl-title: Table
+  tbl-labels: arabic
+  subref-labels: alpha a
+---
+
+**Authors**
+
+Simonis, Anne E.; Forney, Karin A.; Hom-Weaver, Cory; Margolina, Tetyana; Joseph, John; DeVogelaere Andrew; Ryan, John; Rankin, Shannon
+
+# Abstract
+
+Small explosions ("seal bombs") have been used for decades in some California purse seine fisheries to deter depredation by pinnipeds or to aggregate catch. Nearby cetaceans can also be exposed to high intensity impulses from these explosions. Harbor porpoises (*Phocoena phocoena*) are known to be particularly sensitive to anthropogenic sound compared to other odontocetes, and the small, localized population in Monterey Bay, California may be vulnerable to adverse impacts associated with displacement or interruption of foraging. To investigate the response of harbor porpoises to explosions, we collected acoustic recordings at five sites around Monterey Bay, California from August 2019 to February 2020. Explosions were detected in clusters over consecutive hours and days, with 83% of detections at night, and 99% on weekdays (Monday -- Friday). We report spectral and temporal characteristics of explosions, including noise metrics relevant to management. Explosion sound exposure levels at the instruments were at or near the threshold for temporary hearing loss in porpoises (140 dB re: 1 uPa^2^s), although the actual received levels for exposed porpoises are unknown. High levels of porpoise acoustic activity were documented at Sunset State Beach, where porpoises were present every day during the study. Permutation tests show significantly reduced porpoise activity following explosions, with porpoise activity returning to normal levels after 24-36 hours, depending on the site. Random forest models indicate both vessel noise and explosions were important predictors of the absence of porpoise acoustic detection, although the time of night and lunar phase may be more important. Specific behavioral response studies would be useful to understand behavioral drivers. Further effort is needed to investigate the energetic and population level consequences of disturbance for harbor porpoises.
+
+# Introduction
+
+## Harbor porpoise sensitivity to noise
+
+Anthropogenic noise can impact hearing, alter important behaviors or mask acoustic signals important to survival of marine mammals [@hildebrand2009; @nationalmarinefisheriesservice2018; @southall2019]. Harbor porpoises (*Phocoena phocoena*) have particularly sensitive hearing compared to other cetaceans [@lucke2009; @finneran2016; @southall2019; @kastelein2019b], making them a species of interest for assessing the impacts of anthropogenic sound [@dekeling2014]. Potential impacts of noise include auditory injury and behavioral disturbance, but measuring and understanding the energetic and population level consequences of disturbance is particularly challenging [@pirotta2019; @czapanskiy2021].
+
+Noise exposure may be associated with auditory injuries and hearing loss depending on the frequency, intensity, duration, and repetition rate of the sound (see review in @southall2019). Experiments with captive harbor porpoises have been used to investigate exposure thresholds for temporary threshold shift (TTS) from a variety of sound sources, including pile driving [@kastelein2015a; @kastelein2016], seismic air guns [@lucke2009; @kastelein2017; @kastelein2020], white noise [@kastelein2012a], and sonar signals [@kastelein2015; @kastelein2014a]. TTS at frequencies 4 and 8 kHz occurs after exposure to low frequency impulsive signals such as pile driving and seismic airguns [@kastelein2015a; @kastelein2017], and cumulative exposure to repetitive impulses can also influence the magnitude of TTS, as hearing may not recover completely between inter-pulse intervals [@finneran2010; @kastelein2014]. Overall, exposure limits at different frequencies track the shape of the porpoise audiogram, which suggests that frequency weighting is necessary to compare TTS thresholds from different sound sources [@tougaard2015]. @finneran2016 derived audiogram based weighting functions for noise criteria, and @nationalmarinefisheriesservice2018 adopted these criteria to establish thresholds for TTS in different marine mammal hearing groups. For "very high-frequency" (VHF) cetaceans, including harbor porpoises, the @nationalmarinefisheriesservice2018 TTS threshold for impulsive signals can be defined by the sound exposure level (SEL or L~E~; 140 dB re 1 *μ*Pa^2^ s) or peak sound pressure level (peak SPL; 196 dB re 1 *μ*Pa). Since then, additional research into porpoise TTS has provided further support for the weighted SEL threshold for impulsive sounds [@tougaard2022].
+
+In addition to auditory injury, there have been many studies that show strong behavioral responses from porpoises to the broadband impulses produced by seismic airgun arrays [@thompson2013; @pirotta2014; @sarnocinska2020] and pile driving [@tougaard2009; @dähne2013; @brandt2018]. The predominant energy in these types of signals occurs below 250 Hz, well below the range of best hearing for harbor porpoises (4-150 kHz; @kastelein2010). All frequencies are not perceived equally well, and there is growing evidence that porpoises mainly respond to the higher frequency (\>1 kHz) components of airgun and pile driving impulses [@dyndo2015; @kastelein2019a; @dähne2017]. Free-ranging porpoises exposed to high-intensity impulsive sound may stop echolocation, avoid sound sources [@tougaard2009; @thompson2013; @pirotta2014; @sarnocinska2020] or dive more deeply [@vanbeest2017].
+
+Harbor porpoises have a high metabolic rate that requires high foraging rates, which in turn make them vulnerable to anthropogenic disturbance [@wisniewska2016a; @kastelein2018; @rojano-doñate2018]. Ultra-high foraging rates and generalist diets may provide some protection against negative impacts [@kastelein2019b; @booth2020]; however, disturbance or displacement from important habitat may be riskier for small populations with restricted ranges, as is the case in Monterey Bay [@forney2017].
+
+## Monterey Harbor Porpoise
+
+The Monterey Bay harbor porpoise population primarily inhabits water depths less than 200 m (\<30 km offshore) and their range extends 100 km from north to south [@forney2014]. Using visual observations from aerial surveys, @forney2020 reported the most recent abundance estimate from 2013 was 3,760 (95% CI=1,686 -- 10,940). There are few studies of harbor porpoise diets in Monterey Bay and limited sample sizes in each mean that the findings may not be representative of the broader population. Multiple prey species, including anchovies, market squid, cusk eels, juvenile rockfish, midshipmen, sardines, and hake have been shown to be important, but their relative importance appears to vary seasonally and interannually based on prey availability [@dorfman1990; @sekiguchi1995; @byrd2001]. Studies of captive porpoises indicate cyclical shifts in energy intake in order to build up sufficient blubber and energy reserves to cope with relatively cold waters in winter months [@rojano-doñate2018], and porpoises appear to be most vulnerable to blubber loss due to fasting during autumn months [@kastelein2019c]. In central California, calving occurs mainly in May and early June [@sekiguchi1987; @hohn1990]; therefore, pregnant and lactating females have additional energetic needs during winter and spring-summer periods. The restricted range, non-migratory nature, and small population size may make this population particularly vulnerable to localized impacts [@forney2014; @forney2017].
+
+The primary historic threat to the Monterey Bay harbor porpoise population was bycatch in coastal set gillnet fisheries; however, this threat was eliminated in 2002 when gillnets inshore of 110 meters (60 fathoms) were banned [@barlow1994; @forney2001; @forney2014; @carretta2019]. The Monterey Bay harbor porpoise population increased following the ban in 2002, but the recovery was slower than for other populations along the California coast [@forney2020]. @forney2020 explain that the slower growth rate in Monterey Bay may be due to a partial population recovery during a period of lower bycatch in the early 1990s, followed by a slower growth rate after gill nets were fully eliminated in 2003, although additional factors could also slow population recovery. Noise exposure associated with explosive acoustic deterrents used in fisheries is recognized as a potential threat to cetaceans off California and should be considered as a potential factor in harbor porpoise population recovery [@wiggins2019; @simonis2020].
+
+## Seal bombs
+
+Seal bombs are hand-thrown pyrotechnic devices that explode underwater to deter marine mammal (primarily pinniped) depredation during fishery operations. Explosives were used in purse-seine fisheries to keep fish from escaping the net as early as the 1950s, and their use toward deterring marine mammal depredation has been reported since the 1970s [@awbrey1986; Mate & Harvey 1986]. Although harbor porpoises are not believed to be the direct target of seal bomb deployment, they may be exposed to explosions unintentionally. The primary concerns for harbor porpoises exposed to noise associated with seal bombs include hearing loss (both temporary and permanent), behavioral responses such as avoidance or interruption of foraging, and direct physical, non-acoustic injuries [@simonis2020; @NMFS2020]. There may also be cumulative or synergistic impacts which are not well documented in the literature.
+
+At the source, an explosion of a seal bomb with 2.33 g of flash powder has an estimated zero-to-peak source level of 234 dB re 1 µPa^2^s at 1 m [@Madsen2005; @tougaard2015; @wiggins2019]. Different seal bomb manufacturers use varying amounts of flash powder (2-6 g) which will affect the source level of the explosion [@wiggins2019], but the variety of compositions of seal bombs used in United States West coast fisheries is unknown. The spectral characteristics of seal bomb explosions have not been described in the peer-reviewed literature, but most examples show energy predominantly below 2 kHz, with some broadband energy extending to frequencies greater than 10 kHz [@awbrey1986; @ryan2016; @meyer-loebbecke2017]. The propagation of energy associated with a seal bomb explosion through the water will depend on many different factors, including, but not limited to the water depth, bottom type, and sound speed profile.
+
+In Monterey Bay, there is a deep submarine canyon that intersects the continental shelf and creates a complex environment for acoustic propagation. A deep-water (891 m) acoustic recorder in Monterey Bay recorded seal bomb explosions during 2015-2018, when explosions were most prevalent at night [@simonis2020; @krumpel2021]. Times with prevalent explosions contained up to 88 explosions per hour, 335 per day, and 1188 explosions per month. Because simple models are not sufficient to describe acoustic propagation in Monterey Bay, @simonis2020 used a local transmission loss model to estimate the potential range of possible impacts for harbor porpoises from noise exposure associated with seal bombs in this area. There was significant variation in the estimated ranges for behavioral impacts (1-118 km), and temporary or permanent threshold shifts were estimated to occur at distances \<1 km from a single explosion.
+
+## Goal of this study
+
+The goal of this study was to collect passive acoustic recordings to investigate the presence of both seal bomb explosions and harbor porpoises throughout Monterey Bay. We document noise levels associated with explosions and explore changes in harbor porpoise acoustic behavior following explosions.
+
+# Methods
+
+## Data Collection
+
+Acoustic recordings were collected at five recording locations throughout Monterey Bay from October 2019 to February 2020 (Figure 1; @tbl-DataCollection). Seafloor-moored, single-channel Soundtraps (Ocean Instruments NZ) were deployed in coastal locations within the Monterey Bay study region. The hydrophone was suspended 5 m above the seafloor on each mooring. Two different Soundtrap models (ST500HFs and ST300HFs) were used to collect acoustic recordings, which have distinct memory and battery capacities, and called for the use of differing duty cycles and sampling rates. The ST500HFs recorded continuously with a 96 kHz sampling rate, while the ST300HFs recorded with a duty cycle of 10 minutes on for every 30 minutes at a sampling rate of 48 kHz. The high-frequency energy of harbor porpoise echolocation [110-144 kHz; @au1999; @macaulay2020] will not be captured by the 48 kHz or 96 kHz sample rate, so an onboard click detector (12 dB threshold, 200 µs integration time, 1000 µs blanking time, 300 kHz sample rate) was used to detect and record snippets of potential harbor porpoises echolocation clicks.
+
+```{r}
+#| echo: false
+#| label: tbl-DataCollection
+#| tbl-cap: "Summary of acoustic sampling details and monitoring sites in the Monterey Bay study region. Moorings were placed near the towns and beaches of Davenport (DP), Santa Cruz (SC), Sunset State Beach (SB), Marina (MA), and Point Pinos (PP)."
+#| message: false
+#| warning: false
+
+if (!require("pacman")) install.packages("pacman")
+suppressMessages(pacman::p_load(knitr,here,lubridate,dplyr,magrittr,flextable,officer))
+
+load(here('data','full dataframes','AllSites_no_soundscape.rda'))
+DF$Site<-factor(DF$Site,levels = c('DP','SC','SB','MA','PP'))
+DF$Date<-as.Date(DF$interval,'%d-%b-%Y')
+
+DF<-DF %>% 
+  group_by(Site)%>% 
+  summarize(Begin=min(Date),Finish=max(Date),EffortDays=length(unique(Date)))
+
+Site<-c('DP','SC','SB','MA','PP')
+Depth<-c('33 m','30 m','21 m','33 m','73 m')
+Latitude<-c('36.9863º N','36.9239º N','36.8764º N','36.6964º N','36.6480º N')
+Longitude<-c('122.1952º W','122.0050º W','121.8614º W','121.8300º W','121.9079º W')
+STModel<-c('ST500HF','ST500HF','ST500HF','ST300HF','ST300HF')
+FS<-c(rep('96 kHz',3),rep('48 kHz',2))
+Schedule<-c(rep('Continuous',3),rep('10/30',2))
+
+DeploymentTable<-data.frame(Site,Depth,Latitude,Longitude,STModel,FS,Schedule,DF$Begin,DF$Finish, DF$EffortDays)
+
+# safe internal names
+names(DeploymentTable) <- c(
+  "site",
+  "depth",
+  "Latitude",
+  "Longitude",
+  "recorder",
+  "sample_rate",
+  "duty_cycle",
+  "start_date",
+  "end_date",
+  "effort_days"
+)
+
+flextable(DeploymentTable) %>%
+  set_header_labels(
+    site = "Site",
+    depth = "Depth (m)",
+    Latitude="Latitude",
+    Longitude="Longitude",
+    recorder = "Model",
+    sample_rate = "Sample\nRate",
+    duty_cycle = "Schedule",
+    start_date = "Start\nDate",
+    end_date = "End\nDate",
+    effort_days = "Effort\nDays"
+  ) %>%
+  theme_booktabs() %>%
+  fontsize(size = 8, part = "all") %>%
+  padding(padding = 2, part = "all") %>%
+  set_table_properties(layout = "fixed") %>%
+  width(j = 1, width = 0.4) %>%
+  width(j = 2, width = 0.4) %>%
+  width(j = 3, width = 0.7) %>%
+  width(j = 4, width = 0.7) %>%
+  width(j = 5, width = 0.6) %>%
+  width(j = 6, width = 0.6) %>%
+  width(j = 7, width = 0.7) %>%
+  width(j = 8, width = 0.7) %>%
+  width(j = 9, width = 0.7) %>%
+  width(j = 10, width = 0.4) %>%
+  align(align = "center", part = "all") %>%
+  valign(valign = "center", part = "all")
+
+
+```
+
+\[Figure 1 near here\]
+
+**Figure 1.** Map showing the distribution of the Monterey Bay harbor porpoise stock (black horizontal lines show recognized stock boundaries). Darker blue shading is primary habitat (\<92 m) and medium blue shading shows the offshore extent of stock range. Isobaths in range map are 50, 200, and 1000 m. Filled circles show sites where acoustic data was collected. Inset map shows the west coast of the United States with a red arrow pointing to the Monterey Bay study area.
+
+Alt text: Map of Monterey Bay, California, showing the geographic range of the harbor porpoise population. Primary habitat (\<92 m depth) is shaded dark blue and the broader offshore range in lighter blue, with isobaths at 50, 200, and 1000 m. Five acoustic monitoring sites (DP, SC, SB, MA, PP) are marked along the coastline, and an inset map shows the location of Monterey Bay on the U.S. west coast.
+
+## Data Analysis
+
+### Detection
+
+The SoundTrap click detections were imported into the PAMGuard software [version 2.00.16e; @gillespie2009], and the click classifier module was used to identify potential harbor porpoise clicks. Analysts CHW and AES confirmed harbor porpoise clicks by reviewing the waveform, spectrum and Wigner plots, and defined acoustic events for groups of 3 or more harbor porpoise clicks. Separate events were defined following gaps of 10 or more minutes between click trains. Free-ranging porpoises echolocate almost constantly [@akamatsu2007; @linnenschmidt2013]; therefore, the number of click detections will increase non-linearly with increasing porpoise activity. We used a relative rather than absolute metric of echolocation activity and defined the presence or absence of harbor porpoise clicks for each 10-minute period with acoustic effort.
+
+There are at least 14 known odontocete species from four families which produce narrowband high-frequency (NBHF) clicks, including *Delphinidae* [@kyhn2009; @kyhn2010; @götz2010], *Phocoenidae* [@au1999; @li2005], *Kogiidae* [@madsen2005a; @merkens2018], and *Pontoporiidae* [@melcón2012]. Of these, only harbor porpoise and Dall's porpoise (*Phocoenoides dalli*) are known to occur in Monterey Bay, although Dall's porpoise are found almost exclusively in waters \>100m water depth [@jefferson1991] which is beyond the expected detection range from our moorings. Considering all species known to produce NBHF clicks, only harbor porpoises have been observed in the shallow waters of Monterey Bay; therefore, all NBHF click detections in this dataset were attributed to harbor porpoises.
+
+Harbor porpoises are known to avoid bottlenose dolphins (*Tursiops truncatus*) in Monterey Bay [@jacobson2015], so we evaluated one month (August 2019) of data from site SB to determine if the presence of dolphins influenced the porpoises' response to explosions or noise levels. Our 96 kHz sample rate did not capture the full bandwidth of free-ranging bottlenose dolphin echolocation clicks [20-120 kHz; @wahlberg2011]; however, the lower frequency energy of the clicks was still detectable. We used the Pamguard click detector module to detect clicks using a 4th order high-pass filter at 15 kHz with a 15 dB threshold. Free-ranging bottlenose dolphins use variable inter-click intervals, but median levels are expected to fall within the range of 50-200 ms [@jensen2009; @frasier2017], which would equate to 3,000-12,000 clicks within one 10-minute period for a single dolphin echolocating constantly. We omitted automatic click detections with inter-click-intervals greater than 400 ms which likely were false detections, and then identified potential dolphin events where at least 500 click detections were present within a 10-minute period.
+
+A subset of likely seal-bomb explosions were manually identified in long-term spectral averages (2 second, 23 Hz averaging bins) of acoustic data from this study. A preliminary review of the explosion characteristics was used to specify settings in the PAMGuard energy sum detector, which was then used to identify similar signals throughout the entire dataset. The energy sum detector used 1024 point spectrograms and frequency bounds of 0-10 kHz. Detections were triggered when the threshold exceeded 0.7 for up to 0.4 seconds, and the minimum inter-detection-interval was set to 0.5 seconds. This detector was designed to identify intense, clear explosions, but likely would not detect faint or distant explosions. One analyst (AES) verified each detection by visually and aurally reviewing spectrograms of 1 second sound clips in the SoundSort software [@macaulay2020a].
+
+A suite of temporal and spectral features were calculated for each detection using custom software in R [@rcoreteam2017]. The full system response was accounted for using the calibration values provided by the manufacturer (Ocean Instruments NZ). Acoustic terminology and calculations follow ISO 18405 Underwater Acoustics (ISO 2017), and SELs were calculated over a 100-ms time window, which approximates the integration time of mammalian ears and includes multiple bubble pulses associated with underwater explosions [@tougaard2015; @wiggins2019; @Madsen2005a].
+
+Weighted SELs were also calculated for the very high-frequency (VHF) marine mammal hearing group, using the audiogram-weighting described by [@service2024]. We calculated spectra for each explosion and applied the spectrum (multi-frequency) weighting factor adjustment, which provides a metric more realistic to an animal's perception when compared to metrics corrected by a single value. Usually, a window function is applied to a signal before calculating the spectrum in order to reduce leakage into adjacent frequency bins, and the average power of the window is used to correct the impact of windowing [@welch1967]. However, for impulsive signals such as explosions where the energy is not distributed evenly throughout the signal, this correction factor will over-correct the power in the spectrum. Because SELs are important metrics considered in noise regulations, we wanted to ensure that we report the most accurate SEL for each explosion. Therefore, we chose to omit the window function when calculating weighted SELs. We acknowledge that by omitting the window function there may be some spectral leakage, which is acceptable when calculating a SEL from the frequency domain. The weights for neighboring frequency bins are very similar (based on a smooth audiogram function), and once integrated, any spectral leakage will be irrelevant. For metrics where spectral leakage may be consequential (e.g. peak frequency, center frequency, bandwidth), we first center the signal, apply a Hann window and zero-pad before calculating the spectrum for each explosion.
+
+In addition to noise from intense explosions, noise from lower intensity explosions and vessels may also influence harbor porpoise behavior. Therefore, median broadband noise levels were calculated for the range of best hearing for porpoises (16 kHz -- 48 kHz) in each 10 minute bin.
+
+### Statistical Analysis
+
+We used a permutation test to evaluate the hypothesis that harbor porpoises change their acoustic behavior following explosions. The permutation test consists of a simulation in which the average porpoise presence is calculated during N random 10-minute time bins, where N equals the total number of bins with explosions present. This was repeated 10,000 times to simulate a distribution of the average porpoise presence, assuming there is no influence from explosions. We then compared the randomized distribution to the observed level of porpoise activity following times with explosions. Porpoise activity was examined following explosions in 4 hour intervals out to 2 days.
+
+Moving beyond a simple analysis of presence or absence of explosions, we used Random Forest (hereafter 'RF') models [@breiman2001b] to examine the importance of noise from vessels and explosions on harbor porpoise activity using the R programming language [@rcoreteam2017] and the package *rfPermute* version 2.5.1 [@archer2022]. We used a binary response variable for porpoise activity in each 10-minute bin, with class *High* for bins with 7 or more porpoise positive minutes and class *Absent* when there were no porpoise positive minutes. These classes captured 88% of the observations periods. RF models included 1000 trees built from equal numbers of *High* and *Absent* cases (n=1/2 of smaller class size). Using a balanced sample size for each class prevents bootstrap oversampling and results in more accurate classification for the minority class. We evaluate prediction accuracy of both *High* and *Absent* classes among RF models built with a combination of variables which reflect explosion detections and vessel noise within the harbor porpoise range of best hearing captured in our recordings (16-48 kHz), as well as the time of night and lunar illumination which are both known to be important predictors of harbor porpoise behavior [@stedt2015; @osiecka2020; @dracott2022; @carlström2005; @brennecke2021] (@tbl-RFVariables). Lunar illumination was not corrected for cloud cover, which can be extensive and persistent around Monterey Bay during summer months.
+
+```{r}
+#| echo: false
+#| label: tbl-RFVariables
+#| tbl-cap: Description of variables considered in random forest models
+#| message: false
+#| warning: false 
+
+library(dplyr)
+library(knitr)
+
+
+Variable<-c('LIllum','MinAfterSunset','BBbestMed10','BBbestMedHour','EXsum10','EXcumsumNight','MinSinceEX')
+Description<-c(
+  'Lunar illumination on scale 0-2$\\pi$, with 0=new moon, $\\pi$=full moon',
+  'Number of minutes after sunset',
+  'Median broadband sound pressure level from 16-48 kHz over the previous 10 minutes (units=dB re 1 µPa)',
+  'Median broadband sound pressure level from 16-48 kHz over the previous 1 hour  (units=dB re 1 µPa)',
+  'Sum of explosions detected in the previous 10 minutes',
+  'Cumulative sum of explosions since sunset',
+  'Number of minutes since the last explosion after sunset'
+  )
+RF.var<-data.frame(Variable,Description)
+
+flextable(RF.var) %>%
+  theme_booktabs() %>%
+  autofit() %>%
+  fontsize(size = 9, part = "all") %>%
+  width(j = 1, width = 1.3) %>%
+  width(j = 2, width = 4.8)
+```
+
+# Results
+
+## Porpoise Presence
+
+Porpoise echolocation was detected at all sites, although there were differences in overall activity between each site (Figure 2). Porpoises were detected on 95-100% of days with recording effort at sites DP, SC, SB, and MA. The lowest level of porpoise activity was detected at site PP, where porpoises were detected on 72% of total days with recording effort, with an average of 3 porpoise-positive hours per day. The most consistent porpoise activity was detected at site SB, with 100% porpoise-positive days and an average of 20 porpoise-positive hours per day. Sites MA and SC had 95% and 100% porpoise-positive days respectively, and each had an average of 16 porpoise-positive hours per day. At site DP, porpoises were present during 98% of total days, however with a lower average of 9 porpoise-positive hours per day.
+
+Diel patterns in echolocation activity were not consistent but rather varied by site. The difference between daytime and nighttime echolocation at each site was examined with Kruskal-Wallis rank sum tests. Echolocation activity was significantly higher during daytime at sites DP and MA (p\<2.2e^-16^ for each), and nighttime at sites SC (p=6.1e^-8^) and PP (p\<2.2e^-16^). At site SB, echolocation was slightly higher during the night but the difference was not significant (p=0.1). Lunar patterns were evident in echolocation activity, however the patterns were not consistent across all sites. For example, the peak in echolocation activity occurred during full moon phases at site SB and during the 1st quarter at site DP.
+
+\[Figure 2 near here\]
+
+**Figure 2.** Presence of acoustic detections of harbor porpoises (blue boxes) and explosions (red boxes) on 10-minute timescale at each recording location (DP=Davenport, SC=Santa Cruz, SB=Sunset State Beach, MA=Marina, PP=Point Piños). Gray shaded regions indicate nighttime hours. Right panel shows explosion positive days (EPD) by week for each site (DP=purple, SC=blue, SB=dark green, MA=light green, PP=yellow).
+
+Alt text: Time series plots showing 10-minute intervals of harbor porpoise acoustic detections (blue) and explosion events (red) across five monitoring sites. Grey shading indicates nighttime periods. Porpoise detections occur frequently across sites, while explosions are intermittent and clustered in time. A side panel shows the number of explosion-positive days per week at each site.
+
+Bottlenose dolphin acoustic events were identified during 11 nights across 88 ten-minute bins during August, 2019 at site SB. We used a random forest model to evaluate bottlenose dolphin presence as a predictor for *Absent* and *High* porpoise activity. The presence of dolphins was not determined to be an significant predictor of porpoise activity, therefore dolphins were not considered in the remainder of the analysis.
+
+## Explosions
+
+The automated detector identified 6,327 potential explosions across all sites. After manual review, 710 (11%) were verified as true explosions. Explosions were detected on 49 of 206 (24%) total days between August 2019 and March 2020, and generally were detected from one or two sites on any given day. Explosions were detected in all months, but 438 of 710 explosions (63%) occurred during August and September 2019, when recordings were only collected at sites SB and DP (Figure 2). During these months, there were 21 and 11 days with explosions at sites SB and DP, respectively. In November and December, 11 explosions were detected at site SC in 4 days. In January and February, the explosion detections increased to 247 over 13 days, of which 98% were detected at site PP.
+
+When detected, explosions tended to occur in clusters over consecutive hours and days. Across all sites, 83% of explosions were detected at night, and 99% occurred on weekdays (Monday -- Friday). During the peak of explosion activity (August) at site SB, up to 49 explosions were detected per day, and 25 per hour. However, the highest daily explosion rate overall was detected at site PP, when 59 explosions were detected in one day in January. The highest hourly explosion rate (28 per hour) was also detected at site PP in February (@tbl-EXMetrics); however, acoustic data at site PP used a 30% duty cycle, therefore this is a minimum estimate of explosion activity.
+
+```{r}
+#| echo: false
+#| label: tbl-EXMetrics
+#| tbl-cap: "Descriptive statistics of explosion detections at each site, including days with recording effort (Effort Days), total explosions (N), explosion positive days (EPD), maximum number of explosions per day (Max~24h~) and per hour (Max~1h~), and percentage of explosions present during the night (% Night). The median values are shown for zero-to-peak sound pressure level (P~0-pk~, units=dB re 1 µPa), sound exposure level (L~E~, units=dB re 1 µPa^2^s), VHF-weighted sound exposure level (L~E,W~, units=dB re 1 µPa^2^s), peak frequency (f~pk~, units=Hz), and duration (Dur, units=milliseconds). Maximum values are shown in parentheses. Sites marked with =* recorded with a 30% duty cycle."
+#| message: false
+#| warning: false
+
+library(suncalc)
+library(knitr)
+library(here)
+library(lubridate)
+library(dplyr)
+library(magrittr)
+library(flextable)
+
+EXFiles<-dir(path=here('data','Explosion Parameters_2026-03-06'),
+             pattern="Explosions.rda",full.names = TRUE)
+
+EXDF<-data.frame()
+for(f in 1:length(EXFiles)){
+  load(EXFiles[f])
+  DetDF$Site<- substr(EXFiles[f],(nchar(EXFiles[f])-18),(nchar(EXFiles[f])-17)) 
+  EXDF<-rbind(EXDF,DetDF)
+}
+
+EXDF$hms<-with_tz(EXDF$hms,tz="America/Los_Angeles")
+EXDF$Hour<-hour(EXDF$hms)
+EXDF$Date<-as.Date(EXDF$hms)
+
+#Retrieve sunrise and sunset SunTimes
+lat = 36.986333
+lon = -122.199194
+startdate = as.POSIXct("2019-8-1", tz="America/Los_Angeles")
+enddate = as.POSIXct("2020-03-1", tz="America/Los_Angeles")
+
+date<-as.Date(seq(from=startdate,to=enddate,by="day"))
+SunTimes<-getSunlightTimes(date = date, lat = lat, lon = lon,keep = c( "sunrise", "sunset"), tz = "America/Los_Angeles")
+SunTimes$sunriseH<-hour(SunTimes$sunrise)
+SunTimes$sunsetH<-hour(SunTimes$sunset)
+
+#Assign Diel category to each time period
+EXDF$Diel<-NA 
+for(d in 1:nrow(SunTimes)){
+  #10min labels
+  DayInd<-which(EXDF$hms>SunTimes$sunrise[d] & EXDF$hms<SunTimes$sunset[d])
+  NightInd<-which(EXDF$hms>SunTimes$sunset[d] & EXDF$hms<SunTimes$sunrise[d+1])
+  
+  EXDF$Diel[DayInd]<-'Day'
+  EXDF$Diel[NightInd]<-'Night'
+  
+}
+# EXDF$Diel<-as.factor(EXDF$Diel)
+
+
+####################
+Hourly<-EXDF %>%
+  group_by(Site,Date,Hour)%>%
+  summarise(HourCount=n(), cumSELhour = 10*log10(sum(10^(SELtime/10))))
+
+SELcumHour<-Hourly %>%
+  group_by(Site) %>%
+  summarize(SELcumHour = paste0(round(median(cumSELhour)),'\n','(',round(max(cumSELhour)),')'))
+
+Hourly<-Hourly %>%
+  group_by(Site) %>%
+  summarise(MPH = max(HourCount))
+
+Daily<-EXDF %>%
+  group_by(Site,Date) %>%
+  summarise(DayCount = n(),
+            cumSELday = 10*log10(sum(10^(SELtime/10))))
+
+SELcumDay<-Daily %>%
+  group_by(Site) %>%
+  summarize(SELcumDay = paste0(round(median(cumSELday)),'\n','(',round(max(cumSELday)),')'))
+
+Daily<-Daily %>%
+  summarise(TotalEX = sum(DayCount),
+            EPD = length(which(DayCount>0)),
+            MaxPerDay=max(DayCount))
+
+
+#Combine site data into a single dataframe
+files<-dir(path=here('data','full dataframes'),pattern='10min',full.names = T)
+
+for(f in 1:length(files)){
+load(files[f])}
+
+DF<-bind_rows(DP01,DP02,MA,PP,SB01,SB02,SC) %>%
+select(interval,Site) %>%
+mutate(Date=as.Date(interval))%>%
+group_by(Site)%>%
+summarize(EffortDays=length(unique(Date)))
+
+#With new line
+Overall<-EXDF %>%
+  group_by(Site) %>%
+  summarise(
+    PCT_Night=round(100*length(which(Diel=="Night"))/n()),
+    PeakdB = paste(round(median(PeakdB)),' (',round(max(PeakdB)),')',sep=""),
+    SEL    = paste(round(median(SELtime)),' (',round(max(SELtime)),')',sep=""),
+    SELhf  = paste(round(median(SELwHF)),' (', round(max(SELwHF)),')',sep=""),
+    Peak = paste(round(median(PeakFreq)),' (', round(max(PeakFreq)),')',sep=""),
+    Dur =  paste(1000*round(median(Dur95),3),' (', 1000*round(max(Dur95),3),')',sep=""))
+
+FinalTable<-merge(Daily,Hourly,by="Site")
+FinalTable<-merge(FinalTable,Overall,by="Site")
+FinalTable<-merge(FinalTable,DF,by="Site")
+FinalTable$Site[2:3]<-paste0(FinalTable$Site[2:3],'*')
+FinalTable<-FinalTable%>%relocate(EffortDays,.after=Site)
+
+# FinalTable<-merge(FinalTable,SELcumHour,by="Site")
+# FinalTable<-merge(FinalTable,SELcumDay,by="Site")
+
+# FinalTable <-FinalTable  %>%
+  # relocate(SELcumHour,.after=SELhf) %>%
+  # relocate(SELcumDay,.after=SELcumHour)
+
+colHeaders <-c('Site','Effort Days','N','EPD','Max~24h~','Max~1h~','% Night','L~P,0-pk~','L~E~','L~E,W~','f~pk~','Dur')
+
+##use line break 
+# FinalTable$PeakdB<-linebreak(FinalTable$PeakdB)
+# FinalTable$SEL<-linebreak(FinalTable$SEL)
+# FinalTable$SELhf<-linebreak(FinalTable$SELhf)
+# FinalTable$Peak<-linebreak(FinalTable$Peak)
+# FinalTable$Dur<-linebreak(FinalTable$Dur)
+
+names(FinalTable) <- colHeaders
+flextable(FinalTable) %>%
+  theme_booktabs() %>%
+  autofit() %>%
+  fontsize(size = 8, part = "all") %>%
+  set_table_properties(layout = "fixed")%>%
+  width(j = 1, width = 0.4) %>%
+  width(j = 2, width = 0.5) %>%
+  width(j = 3, width = 0.4) %>%
+  width(j = 4, width = 0.4) %>%
+  width(j = 5, width = 0.4) %>%
+  width(j = 6, width = 0.5) %>%
+  width(j = 7, width = 0.5) %>%
+  width(j = 8, width = 0.5) %>%
+  width(j = 9, width = 0.5) %>%
+  width(j = 10, width = 0.5) %>%
+  width(j = 11, width = 0.5) %>%
+  width(j = 12, width = 0.5) %>%
+  align(align = "center", part = "all") %>%
+  valign(valign = "center", part = "all")
+
+```
+
+The explosion detections were intense, broadband signals, with energy exceeding the noise floor on average 41 dB at frequencies between 20 -- 48,000 Hz (the limit of recordings at sites DP, SC and SB; Figure 3). The spectral content of explosions was similar across all sites, with a median peak frequency of 226 Hz across all sites (range=185-283 Hz; @tbl-EXMetrics). The maximum zero-to-peak received level at each site ranged from 169 to 179 dB re: 1 µPa^2^. The maximum unweighted SELs for individual explosions ranged from 139 to 156 dB re: 1 µPa^2^s. Accounting for the reduced low-frequency hearing abilities of harbor porpoises, the maximum VHF-weighted SELs (L~E,W~) ranged from 127 to 145 dB re: 1 µPa^2^s, and on average were 22 dB lower than unweighted values.
+
+\[Figure 3 near here\]
+
+**Figure 3.** Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.
+
+Alt text: Frequency spectrum of explosion sounds showing mean sound levels (black line) with 95% confidence intervals (gray shading). A blue curve shows high-frequency weighting relevant to porpoise hearing, and a dashed line shows background noise before explosions. Explosion energy is highest at low frequencies and decreases with increasing frequency.
+
+## Relationship between porpoise activity, explosions, and ambient noise
+
+### Permutation Test
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+#Required packages
+library(mgcv)
+library(dplyr)
+library(texreg)
+library(beepr)
+library(RSQLite)
+library(lubridate)
+library(lunar)
+library(ggplot2)
+library(tibbletime)
+library(gridExtra)
+library(viridis)
+library(here)
+
+DFDir<-here('data')
+savedir<-here('plots','permutation')
+
+files<-dir(path=DFDir,pattern='10min')
+fullfiles<-dir(path=DFDir,pattern='10min',full.names = TRUE)
+
+for(f in 1:length(files)){
+Dep<-substr(files[f],1,2)
+load(fullfiles[f])
+#rename data frame for easier processing of both sites
+if(Dep=='DP'){DF<-DP}
+if(Dep=='SB'){DF<-SB}
+  
+#Introduce time lag for explosions in previous 10 min, 1 hour, 24 hours (144 bins)
+rollsum_6<-tibbletime::rollify(sum,window=6)
+rollsum_36<-tibbletime::rollify(sum,window=36) #6 hours
+rollsum_72<-tibbletime::rollify(sum,window=72) #12 hours
+rollsum_108<-tibbletime::rollify(sum,window=108) #18 hours
+rollsum_144<-tibbletime::rollify(sum,window=144) #24 Hours
+rollsum_180<-tibbletime::rollify(sum,window=180) #30 Hours
+rollsum_216<-tibbletime::rollify(sum,window=216) #36 Hours
+rollsum_252<-tibbletime::rollify(sum,window=252) #42 Hours
+rollsum_288<-tibbletime::rollify(sum,window=288) #48 Hours
+
+rollmed_60<-tibbletime::rollify(median,window=6)
+rollmed_144<-tibbletime::rollify(median,window=144)
+
+rollmean_60<-tibbletime::rollify(mean,window=6)
+
+DF<-transform(DF,EXsumPrev10 = dplyr::lag(EXsum,1),
+              EXsumPrevHour=rollsum_6(EXsum),
+              EXsumPrev6Hours=rollsum_36(EXsum),
+              EXsumPrev12Hours=rollsum_72(EXsum),
+              EXsumPrev18Hours=rollsum_108(EXsum),
+              EXsumPrevDay=rollsum_144(EXsum),
+              EXsumPrev30Hours = rollsum_180(EXsum),
+              EXsumPrev36Hours = rollsum_216(EXsum),
+              EXsumPrev42Hours = rollsum_252(EXsum),
+              BBMedPrev10=dplyr::lag(BB_16000.48000,1),
+              BBMedPrevHour=round(rollmed_60(BB_16000.48000)),BBMedPrevDay=round(rollmed_144(BB_16000.48000)),
+              EXsumPrev2Day=rollsum_288(EXsum),PPMeanHour=rollmean_60(PPpres)) 
+
+#Were explosions present in previous 10 min, hour, day?  ##Could do this with 'ifelse' function above
+DF$ExPres10<-1*(DF$EXsumPrev10>0) 
+DF$ExPresHour<-1*(DF$EXsumPrevHour>0)
+DF$ExPres6Hours<-1*(DF$EXsumPrev6Hours>0)
+DF$ExPres12Hours<-1*(DF$EXsumPrev12Hours>0)
+DF$ExPres18Hours<-1*(DF$EXsumPrev18Hours>0)
+DF$ExPresDay<-1*(DF$EXsumPrevDay>0)
+DF$ExPres30Hours<-1*(DF$EXsumPrev30Hours>0)
+DF$ExPres36Hours<-1*(DF$EXsumPrev36Hours>0)
+DF$ExPres42Hours<-1*(DF$EXsumPrev42Hours>0)
+DF$ExPres2Day<-1*(DF$EXsumPrev2Day>0)
+
+#Keep daytime or nighttime values
+DF<-filter(DF,Diel=="Night")
+
+# 2. Find mean PPM when seal bombs are present (hourly, daily)
+ObservedMeanM<-mean(DF$PPpres[which(DF$ExPres10==1)],na.rm=1)
+ObservedMeanH<-mean(DF$PPpres[which(DF$ExPresHour==1)],na.rm=1)  
+ObservedMean6H<-mean(DF$PPpres[which(DF$ExPres6Hours==1)],na.rm=1)  
+ObservedMean12H<-mean(DF$PPpres[which(DF$ExPres12Hours==1)],na.rm=1)  
+ObservedMean18H<-mean(DF$PPpres[which(DF$ExPres18Hours==1)],na.rm=1)
+ObservedMeanD<-mean(DF$PPpres[which(DF$ExPresDay==1)],na.rm=1)
+ObservedMean30H<-mean(DF$PPpres[which(DF$ExPres30Hours==1)],na.rm=1)
+ObservedMean36H<-mean(DF$PPpres[which(DF$ExPres36Hours==1)],na.rm=1)
+ObservedMean42H<-mean(DF$PPpres[which(DF$ExPres42Hours==1)],na.rm=1)
+ObservedMean2D<-mean(DF$PPpres[which(DF$ExPres2Day==1)],na.rm=1)
+
+#3. Randomly draw PPpres to create a distribution
+n<-10000
+ExpectedMeanM<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres10,na.rm=TRUE),replace=FALSE)
+  ExpectedMeanM[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMeanH<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPresHour,na.rm=TRUE),replace=FALSE)
+  ExpectedMeanH[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMean6H<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres6Hours,na.rm=TRUE),replace=FALSE)
+  ExpectedMean6H[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMean12H<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres12Hours,na.rm=TRUE),replace=FALSE)
+  ExpectedMean12H[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMean18H<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres18Hours,na.rm=TRUE),replace=FALSE)
+  ExpectedMean18H[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMeanD<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPresDay,na.rm=TRUE),replace=FALSE)
+  ExpectedMeanD[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMean30H<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres30Hours,na.rm=TRUE),replace=FALSE)
+  ExpectedMean30H[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMean36H<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres36Hours,na.rm=TRUE),replace=FALSE)
+  ExpectedMean36H[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMean42H<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres42Hours,na.rm=TRUE),replace=FALSE)
+  ExpectedMean42H[p]<-mean(DF$PPpres[random])
+}
+
+ExpectedMean2D<-rep(NA,n)
+for(p in 1:n){
+  random<-sample(1:nrow(DF),sum(DF$ExPres2Day,na.rm=TRUE),replace=FALSE)
+  ExpectedMean2D[p]<-mean(DF$PPpres[random])
+}
+
+# Probability of observation
+pMin<-length(which(ExpectedMeanM<=ObservedMeanM))/length(ExpectedMeanM)
+pHour<-length(which(ExpectedMeanH<=ObservedMeanH))/length(ExpectedMeanH)
+p6Hour<-length(which(ExpectedMean6H<=ObservedMean6H))/length(ExpectedMean6H)
+p12Hour<-length(which(ExpectedMean12H<=ObservedMean12H))/length(ExpectedMean12H)
+p18Hour<-length(which(ExpectedMean18H<=ObservedMean18H))/length(ExpectedMean18H)
+pDay<-length(which(ExpectedMeanD<=ObservedMeanD))/length(ExpectedMeanD)
+p30Hour<-length(which(ExpectedMean30H<=ObservedMean30H))/length(ExpectedMean30H)
+p36Hour<-length(which(ExpectedMean36H<=ObservedMean36H))/length(ExpectedMean36H)
+p42Hour<-length(which(ExpectedMean42H<=ObservedMean42H))/length(ExpectedMean42H)
+p2Day<-length(which(ExpectedMean2D<=ObservedMean2D))/length(ExpectedMean2D)
+
+Time<-c(0,1,6,12,18,24,30,36,42,48)
+Prob<-c(pMin,pHour,p6Hour,p12Hour,p18Hour,pDay,p30Hour,p36Hour,p42Hour,p2Day)
+Expected<-c(mean(ExpectedMeanM),mean(ExpectedMeanH),mean(ExpectedMean6H),
+            mean(ExpectedMean12H),mean(ExpectedMean18H),mean(ExpectedMeanD),mean(ExpectedMean30H),
+            mean(ExpectedMean36H),mean(ExpectedMean42H),mean(ExpectedMean2D))
+
+Observed<-c(ObservedMeanM,ObservedMeanH,ObservedMean6H,
+            ObservedMean12H,ObservedMean18H,ObservedMeanD,ObservedMean30H,
+            ObservedMean36H,ObservedMean42H,ObservedMean2D)
+
+sig<-ifelse(Prob<0.05,'p<0.05','p>0.05')
+
+DF10Min<-data.frame(ExpectedMean=ExpectedMeanM,Time=0)
+DF1H<-data.frame(ExpectedMean=ExpectedMeanH,Time=1)
+DF6H<-data.frame(ExpectedMean=ExpectedMean6H,Time=6)
+DF12H<-data.frame(ExpectedMean=ExpectedMean12H,Time=12)
+DF18H<-data.frame(ExpectedMean=ExpectedMean18H,Time=18)
+DF24H<-data.frame(ExpectedMean=ExpectedMeanD,Time=24)
+DF30H<-data.frame(ExpectedMean=ExpectedMean30H,Time=30)
+DF36H<-data.frame(ExpectedMean=ExpectedMean36H,Time=36)
+DF42H<-data.frame(ExpectedMean=ExpectedMean42H,Time=42)
+DF48H<-data.frame(ExpectedMean=ExpectedMean2D,Time=48)
+
+if(Dep=='DP'){
+  DPdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF42H,DF48H)
+  SimulationDPdf<-data.frame(Time,Expected,Observed,Prob,sig)}
+if(Dep=='SB'){
+  SBdf<-rbind(DF10Min,DF1H,DF6H,DF12H,DF18H,DF24H,DF30H,DF36H,DF42H,DF48H)
+  SimulationSBdf<-data.frame(Time,Expected,Observed,Prob,sig)}
+}
+
+```
+
+Explosion activity predominantly occurred during August and September 2019 at sites SB and DP, however higher explosion rates were detected at Site PP in January 2020. The continuous recording schedules at sites SB and DP allowed us to evaluate porpoise acoustic activity following explosions, whereas the duty cycled data from site PP prevented a similar analysis. Therefore, we investigated porpoise response to explosions using data from August and September 2019 from sites SB and DP. Harbor porpoises were acoustically detected on every day that explosions were detected (n=28), although often not at the same time (Figure 2). At site SB, harbor porpoise echolocation was detected in 40% (32 of 82) of the 10-minute observation periods with explosions. At site DP, only 12% (4 of 33) of 10-minute observation periods with explosions also contained harbor porpoise echolocation. We used a permutation test to evaluate the relationship between porpoise acoustic activity and explosions, focusing only on nighttime echolocation activity because explosions were predominantly detected at night. The permutation test showed average porpoise echolocation activity was significantly lower (p\<0.05) out to 18 and 30 hours following explosions at sites SB and DP, respectively. Porpoise activity returned to expected levels at 24 and 36 hours at sites SB and DP, respectively (Figure 4).
+
+\[Figure 4 near here\]
+
+**Figure 4.**The mean expected nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the colored lines and markers (SB=green, DP=purple), with asterisks indicating significant (p\<0.05) differences from the expected distributions
+
+Alt text: Plot comparing observed and expected harbor porpoise presence over time following explosions at two sites (SB and DP). Observed presence (colored lines) is lower than expected immediately after explosions and gradually increases over 24-36 hours, with statistically significant reductions indicated at earlier time points.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| include: false
+#| label: fig-random
+#| fig-cap: 'The mean expected nighttime porpoise presence (gray line) and expected distributions (black violin plots) of porpoise presence assuming no relationship with explosions. The actual mean observed porpoise presence is shown by the colored lines and markers (SB=green, DP=purple), with asterisks indicating significant (p<0.05) differences from the expected distributions'
+#| fig-height: 5.5 
+#| fig-pos: H
+
+
+
+library(gridExtra)
+fillcolorDP='#482878FF'
+fillcolorDP='#7E3F9A'
+fillcolorSB='#20A387FF'
+
+SBplot<-ggplot()+ geom_violin(data=SBdf,aes(as.factor(Time),ExpectedMean))+
+  geom_point(data=SimulationSBdf,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
+  geom_line(data=SimulationSBdf,aes(as.factor(Time),Observed,col='Observed'),group=1)+
+  geom_point(data=SimulationSBdf,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
+  geom_line(data=SimulationSBdf,aes(as.factor(Time),Expected,col='Expected'),group=1)+
+  ggtitle('Site SB')+
+  xlab('Time (hours) following explosion')+ylab('Mean Porpoise Presence')+
+  scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
+  scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolorSB,'gray'))+
+  labs()+theme_bw()+theme(legend.position="none")
+
+
+DPplot<-ggplot()+ geom_violin(data=DPdf,aes(as.factor(Time),ExpectedMean))+
+  geom_point(data=SimulationDPdf,aes(as.factor(Time),Observed,col='Observed',shape=sig,group=1),size=3)+
+  geom_line(data=SimulationDPdf,aes(as.factor(Time),Observed,col='Observed'),group=1)+
+  geom_point(data=SimulationDPdf,aes(as.factor(Time),Expected,col='Expected',group=1),size=1)+
+  geom_line(data=SimulationDPdf,aes(as.factor(Time),Expected,col='Expected'),group=1)+
+  ggtitle('Site DP')+
+  xlab('Time (hours) following explosion')+ylab('Mean Porpoise Presence')+
+  scale_shape_manual("",breaks=c('p<0.05','p>0.05'),values=c(8,20))+
+  scale_color_manual("",breaks=c("Observed","Expected"),values=c(fillcolorDP,'gray'))+
+  labs()+theme_bw()+theme(legend.position="none")
+
+# after SBplot and DPplot are created
+tiff(here('submission_figures',"fig4_random.tif"), width = 6.5, height = 5.5, units = "in", res = 600, compression = "none")
+gridExtra::grid.arrange(SBplot, DPplot)
+dev.off()
+```
+
+### Random Forest Classification
+
+The RF classification accuracy for nighttime porpoise activity within 10-minute bins between August and September (classes = *High* vs. *Absent*) was greater than chance (50%) at both sites SB and DP. The RF variable importance and overall relationships between predictor variables and porpoise presence were similar at sites SB and DP. Variables for lunar illumination and minutes after sunset were the most important variables for predicting both classes (Figures 5 & 6), after which the noise and explosion variables had similarly ranked importance. The importance of the timescale of the noise variables (median sound level in the previous 10-minutes and previous hour) was similar, however the shortest time scale for the explosion variables (sum in the previous 10-minutes) was consistently the least important variable and not significant for predicting *High* or *Absent* classes at site SB.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| label: fig-RF.Importance
+#| fig-cap: 'RF variable importance for porpoise activity at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars. Variable abbreviations are defined in Table 2.'
+
+if (!require("pacman")) install.packages("pacman")
+suppressMessages(pacman::p_load(rfPermute,here))
+
+load(here('plots','balanced random forest','SB_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
+
+tiff(here('submission_figures',"fig5_rf_importance_SB.tif"), width = 6.5, height = 5.5, units = "in", res = 600, compression = "none")
+plotImportance(RF.model.SB, imp.type = c("absent", "high activity"))
+dev.off()
+```
+
+\[Figure 5 near here\]
+
+**Figure 5.** Random forest variable importance for porpoise activity at site SB. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars. Variable abbreviations are defined in Table 2. Alt text: Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site SB. Variables related to time (minutes after sunset) and lunar illumination have the highest importance for both classes, followed by noise metrics and explosion-related variables. The number of explosions in the previous 10 minutes (EXsum10) has the lowest importance and is not a significant predictor, while statistically significant variables are highlighted in red. {{< pagebreak >}}
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| label: fig-RF.ImportanceDP
+#| fig-cap: 'RF variable importance for porpoise activity at site DP. The x-axis shows the mean decrease in variable importance scores. Significant variables (alpha = 0.05) are shown in red bars.'
+#| fig-height: 3 
+#| fig-width: 3
+#| fig-pos: H
+
+suppressMessages(pacman::p_load(rfPermute,here))
+
+load(here('plots','balanced random forest','DP_MinSinceEX+LIllum+EXsum10+BBbestMed10+BBbestMedHour+EXcumsumNight+MinAfterSunset+EXPresYesterday+.rdata'))
+
+tiff(here('submission_figures',"fig6_rf_importance_DP.tif"), width = 6.5, height = 5.5, units = "in", res = 600, compression = "none")
+plotImportance(RF.model.DP, imp.type = c('absent','high activity'))
+dev.off()
+```
+
+\[Figure 6 near here\]
+
+**Figure 6.** Bar plots showing the relative importance of predictor variables in random forest models classifying harbor porpoise activity (absent vs. high) at site DP.
+
+# Discussion
+
+## Co-occurrence of porpoises and explosions within a sanctuary
+
+We monitored multiple sites within harbor porpoise habitat in Monterey Bay and document the co-occurrence of explosions and harbor porpoises within the Monterey Bay National Marine Sanctuary. Daily acoustic presence of harbor porpoises was documented at sites DP, SC, SB and MA, which indicates that these are important sites for harbor porpoises, although differences in overall activity levels and patterns in acoustic behavior suggest that habitats may be used differently. SB appears to be an especially important foraging site, as indicated by the continuous daily presence of porpoises, and more rapid return of individuals following an explosion-related drop in activity. Explosions were predominantly detected at night and during weekdays, aligning with other reports of seal bomb use in California purse seine fisheries [@meyer-loebbecke2015; @simonis2020; @krumpel2021]. When evaluating nighttime porpoise acoustic activity, we found that following explosions, porpoise acoustic activity is significantly reduced for about a day depending on the habitat (between 18-24 hours at site SB and 30-36 hours at site DP). Since free-ranging porpoises echolocate almost constantly [@akamatsu2007; @linnenschmidt2013], reductions in porpoise acoustic activity may be related to reduced foraging activity or displacement following explosions.
+
+## Impact of reduced foraging or displacement following explosions
+
+When porpoises stop foraging and leave an area following explosions, the increased time spent traveling and potential lost foraging opportunities may leave them more vulnerable to blubber loss and reduced body mass. Our data does not allow us to quantify foraging activity once they leave the detection area of our study sites, but it is unlikely that porpoises forage while moving away from anthropogenic noise [@pirotta2014]. Due to their generalist diet and high foraging rates, porpoises may be able to meet their energetic needs if suitable prey are available; however, minimizing disturbances will still be important for their health [@booth2020a]. The return of porpoise activity within one to two days following explosions suggests that the study sites have important resources for the porpoises.
+
+Explosions during winter may be of particular concern because porpoises have higher energetic demands during these months. Thirty five percent of explosions (n=247) were detected during winter months (January - February), and actual explosion counts may have been higher since recordings were collected on a duty cycle at site PP. During winter, water temperatures are the coldest and females have additional energetic demands if pregnant. Reduced foraging during winter is expected to result in reduced body mass and blubber thickness [@kastelein2019], but more research is needed on the link between feeding disturbance, energy stores and reproductive success (see discussion in @czapanskiy2021).
+
+The strength of permutation tests is that there is no assumption about the underlying distribution of the response variable, however the test is unable to consider multiple variables that may collectively contribute to animal behavior. We used random forest models to evaluate the predictive power of noise levels and explosion activity, and found that noise levels were more important for predicting porpoise activity than explosions. This suggests that porpoises may start to move away from fishery activity before the explosions are detonated. Further, the noise associated with seal bombs is likely not a novel signal for Monterey Bay harbor porpoises. In the late 1970s and early 1980s seal bombs were used to deter pinnipeds in many Southern California purse seine fisheries, and by at least one salmon farm operator at Davenport (one of our study sites) outside Monterey Bay [@miller1983]. Porpoises may have been exposed to episodic use of seal bombs for decades before 2015, when acoustic monitoring began in Monterey Bay and the first explosions were detected [@ryan2016]. Other important context to consider when evaluating the response of porpoises to seal bombs includes the class and movement of vessels, and number and intensity of explosions. Separating the contribution of different factors will require a dedicated behavioral study capable of separating noise from vessels, explosions, and tracking porpoise movement. Future studies that include an array of instruments may be helpful to monitor porpoise activity across a gradient of exposure to explosions and vessel activity.
+
+## Explosion Metrics
+
+The explosion detector was designed to only detect intense, nearby explosions in order to report local explosion activity at each site. More distant explosions may have been present in the recordings but they are not included in the analysis. Therefore, the counts and sound pressure levels reported here should be representative of only the most intense explosions and counts should be considered as a minimum metric, particularly for sites PP and MA where duty cycles prevented the ability to detect explosions when the recorder was off. It is important to note that the explosion metrics were calculated at the point of the receiver. While harbor porpoise echolocation can be reliably detected within 100 m [@jacobson2017; @kyhn2012], the precise positions of the explosions and porpoises are uncertain.
+
+The SELs of explosions reported in this study were often more than 20 dB lower than those described in deeper water in southern California offshore waters [@krumpel2021; @wiggins2019], even when similar integration times and filtering was used. Upon further investigation, the significant difference in this commonly reported metric was due to different definitions of sound exposure levels among different authors. We follow the guidelines outlined by the International Organization for Standardization, ISO 18405, and thus report sound exposure level as an integral of squared pressure values (see clear description of all acoustic terms in @ainslie2022). In the interest of supporting the production of reproducible and comparable noise metrics, example data is available from the Dryad Digital Repository at <https://doi.org/10.5061/dryad.4b8gthttw> and analysis code are publicly available from Zenodo at <https://doi.org/10.5281/zenodo.19520593>.
+
+## Potential for TTS from explosion noise exposure
+
+In this study, the maximum VHF weighted SEL (145 dB re: 1 µPa^2^s) exceeded the TTS threshold for impulsive signals (144 dB re: 1 µPa^2^s) in a series of 4 explosions at site PP on one day on January 21, 2020. Explosion detections within 2 dB of the VHF weighted TTS treshold occurred 8 times on one day at site PP, and one additional explosion at site SB. Across all sites, the median VHF weighted SEL for explosions was 117 dB (range 90-145 dB re: 1 µPa^2^s) at the receiver, which is 27 dB less than the VHF weighted TTS threshold. Assuming spherical spreading, sound levels could have exceeded the TTS threshold at an average distance of 22 m (range 0-501 m) from the receiver, which is less than the maximum estimated detection distance for harbor porpoises [100 m; @jacobson2017; @kyhn2012]. Peak SPL can also be considered for TTS from impulsive signals. Across all sites, the maximum peak SPL was 178 196 dB re: 1 µPa, which does not meet the 196 dB re: 1 µPa threshold for VHF cetaceans. Without knowing the true orientation of explosions and porpoises, it's not possible to estimate the number of animals exposed to sound levels known to cause TTS; however, results from the permutation test and random forest model suggest that porpoises leave the area following explosions and high levels of noise, which may offer them some protection from TTS caused by repeated explosions.
+
+## Future monitoring & management
+
+The National Marine Fisheries Service released guidelines in 2020 that apply to the use of seal bombs as acoustic deterrents [@NMFS2020]. These guidelines require visual monitoring prior to deploying explosives during fishery operations, and explicitly prohibit explosions at night or in times of low visibility (\<100 yards), when cetaceans are sighted within the area, and include certain limitations on distance and timing when used around pinnipeds. The vast majority of explosions detected in this study occurred at night. An 11-year study from 2005 to 2016 in the Southern California Bight also observed predominant nighttime explosions, and showed a strong correlation between explosions and the market squid fishery that predominantly fishes at night [@krumpel2021]. Assuming the timing of fishery operations does not change and compliance levels are adequate, the NMFS acoustic deterrent guidelines should reduce a large source of noise exposure for porpoises by eliminating nighttime explosions. This study addresses a 2017 recommendation of cataloging seal bomb use, made by the Ocean Noise Working Group of NOAA's Monterey Bay National Marine Sanctuary Advisory Council, with the ultimate goal of minimizing impacts to natural resources. Future acoustic monitoring will be useful to evaluate compliance within the fishery and the effect of noise on porpoise behavior, and regular surveys are essential to track population trends and potential impacts of disturbance.
+
+# Data Availability Statement:
+
+The data supporting the findings of this study are publicly available from the Dryad Digital Repository at <https://doi.org/10.5061/dryad.4b8gthttw>. Analysis code and associated scripts are publicly available from Zenodo at <https://doi.org/10.5281/zenodo.19520593>.
+
+{{< pagebreak >}}
+
+# Acknowledgements
+
+We are grateful to Aaron Thode and Taiki Sakai, for the thoughtful discussion and evaluation of explosion metrics, and Jim Carretta, for guidance regarding random forest classification models. The Monterey Bay Aquarium Research Institute generously provided support for field operations, and the skill and creativity of Captain Jared Figurski was essential for recovering moorings. We also would like to thank Katherine Whitaker, Stephanie Brodie, and Sarah Mallette for their help with field operations.
+
+# Author contributions
+
+Anne E. Simonis (Conceptualization \[lead\], Investigation \[lead\], Formal analysis \[lead\], Writing - original draft \[lead\], Writing - review & editing \[lead\]), Karin A. Forney (Conceptualization \[equal\], Resources \[equal\], Formal analysis \[equal\], Writing -review & editing \[equal\]), Cory Hom-Weaver (Formal analysis \[equal\], Writing - review & editing \[equal\]), Tetyana Margolina (Conceptualization \[equal\], Formal analysis \[equal\], Writing -review & editing \[equal\]), John Joseph (Conceptualization \[equal\], Formal analysis \[equal\], Writing -review & editing \[equal\]), Andrew DeVogelaere (Conceptualization \[equal\], Writing - review & editing \[equal\]), John Ryan (Conceptualization \[equal\], Resources \[equal\], Writing - review & editing \[equal\]), Shannon Rankin (Conceptualization \[equal\], Funding acquisition \[lead\], Supervision \[lead\], Writing - review & editing \[equal\])
+
+# AI use policy
+
+No AI was used in the production of this study.
+
+# Conflicts of interest
+
+The authors have no conflicts of interest to declare.
+
+# Funding
+
+Funding is provided in part by NOAA's Ocean Acoustics Program, and the US Department of the Interior, BOEM, Environmental Studies Program, Washington, DC through Interagency Agreement (IAA) M17PG00025 with NOAA/National Marine Fisheries Southwest Fisheries Science Center, and the US Department of Navy US Pacific Fleet through IAA N00070-18-MP-4C560.
+
+# References
+
+::: {#refs}
+:::
+
+{{< pagebreak >}}
