@@ -83,18 +83,32 @@ bombCalcs<-function(clip,winLen_sec=0.1,bandpass_low_khz=.050,bandpass_high_khz=
   win <- hanning(length(WaveFilt))
   WaveWin <- win *  WaveFilt 
   
-  #Zero-pad
-  Nfft0<-as.numeric(nextn(length(WaveWin),2))
-  if(Nfft0>length(WaveWin)){
-  WaveWin[(length(WaveWin)+1):Nfft0]<-0}
-
-  #Calculate spectral features on windowed time series
-  SpecWin<-10*log10((Mod(fft(WaveWin))^2)/mean(win^2))
-  SpecWin[!is.finite(SpecWin)] <- NA
-  SpecWin<-SpecWin[1:(length(SpecWin)/2)]
+  #Zero-pad to next power of 2
+  Nfft <- as.numeric(nextn(length(WaveWin), 2))
+  WavePad <- c(
+    WaveWin,
+    rep(0, Nfft - length(WaveWin)))
   
-  res<-sr/length(WaveWin)
-  freq<-seq(from=res, to=sr/2,by=res)
+  # FFT
+  X <- fft(WavePad)
+  
+  # One-sided power spectral density
+  PSD <- Mod(X)^2 / (sr * sum(win^2))
+  
+  PSD <- PSD[1:(Nfft/2 + 1)]
+  
+  # Double positive frequencies except DC and Nyquist
+  PSD[2:(length(PSD)-1)] <-
+    2 * PSD[2:(length(PSD)-1)]
+  
+  # Frequency vector
+  freq <- (0:(Nfft/2)) * sr/Nfft
+  
+  # Convert to dB re 1 uPa^2/Hz
+  SpecWin <- 10 * log10(PSD)
+  
+  SpecWin[!is.finite(SpecWin)] <- NA
+  
   SignalSpec <- cbind(freq, SpecWin)
   
   #Bandwidth using modified 'Q' function from seewave package

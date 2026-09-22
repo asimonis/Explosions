@@ -7,7 +7,7 @@
 #"bandpass_low/high are the freq limits of a bandpass filter (kHz)
 
 
-NoiseSpec<-function(clip,winLen_sec=.1,cal,Nfft0){
+NoiseSpec<-function(clip,winLen_sec=.1,cal){
   
   sr<-as.numeric(clip@samp.rate)
   thisDf <- data.frame(FS = sr)
@@ -17,9 +17,6 @@ NoiseSpec<-function(clip,winLen_sec=.1,cal,Nfft0){
   WavBit <- WaveClip/(2^(Nbit-1))
   WaveCal<-WavBit*cal
   
-  #3. Zero-pad
-  Nfft0<-as.numeric(nextn(length(WaveCal),2)) #use same FFT as full clips
-  
   #Noise snippet (100 ms)
   WaveNoise<-WaveCal[1:((winLen_sec)*sr)]
   
@@ -27,19 +24,36 @@ NoiseSpec<-function(clip,winLen_sec=.1,cal,Nfft0){
   win <- hanning(length(WaveNoise))
   WaveWinNoise <- win *  WaveNoise 
   
-  #3. Zero-pad
-  if(Nfft0>length(WaveWinNoise)){
-    WaveWinNoise[(length(WaveWinNoise)+1):Nfft0]<-0}
+  #3. Zero-pad to Nfft0
+  Nfft0 <- as.numeric(nextn(length(WaveCal), 2))
+  WavePadNoise <- c(
+    WaveWinNoise,
+    rep(0, Nfft - length(WaveWinNoise))
+  )
   
-  #4. Calculate PSD
-  NoiseSpecFull<- Mod(fft(WaveWinNoise))^2
-  NoiseSpecWin<-NoiseSpecFull[1:(length(NoiseSpecFull)/2)]*2 #only keep real half of spectrum, but double the energy
-  NoiseSpecWindB<-10*log10(NoiseSpecWin)
+  #4. FFT
+  X <- fft(WavePadNoise)
   
-  resN<-sr/Nfft0
-  freqN<-seq(from=resN, to=sr/2,by=resN)/1000
+  #5. Two-sided PSD
+  PSDnoise <- Mod(X)^2 / (sr * sum(win^2))
   
-  NoiseSpec <-data.frame(freq=freqN,PSDn=NoiseSpecWindB)
+  #Keep positive frequencies through Nyquist; exclude DC
+  idx <- 2:(Nfft/2 + 1)
+  
+  PSDnoise <- PSDnoise[idx]
+  freqN <- (1:(Nfft/2)) * sr/Nfft / 1000
+  
+  #Convert to one-sided PSD
+  # Double positive-frequency bins except Nyquist
+  PSDnoise[1:(length(PSDnoise)-1)] <-
+    2 * PSDnoise[1:(length(PSDnoise)-1)]
+  
+  #Convert to dB re 1 uPa^2/Hz
+  NoiseSpecWindB <- 10 * log10(PSDnoise)
+  
+  NoiseSpec <- data.frame(
+    freq = freqN,
+    PSDn = NoiseSpecWindB)
   
   return(NoiseSpec) }
 

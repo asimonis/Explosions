@@ -33,25 +33,36 @@ bombSpec<-function(clip,winLen_sec=1,cal,bandpass_low_khz=.020,bandpass_high_khz
     WaveFiltc<-rep(0,CenterBlock)
     WaveFiltc[(CenterBlock+1):length(WaveFilt)]<-WaveFilt[1:(length(WaveFilt)-CenterBlock)]
   }
- 
 
   #2. Apply Hann window 
   win <- hanning(length(WaveFiltc))
   WaveWin <- win *  WaveFiltc 
   
   #3. Zero-pad
-  Nfft0<-as.numeric(nextn(length(WaveWin),2))
-  if(Nfft0>length(WaveWin)){
-    WaveWin[(length(WaveWin)+1):Nfft0]<-0}
+  Nfft <- as.numeric(nextn(length(WaveWin), 2))
+  WavePad <- c(
+    WaveWin,
+    rep(0, Nfft - length(WaveWin)))
   
   #4. Calculate PSD
-  res<-sr/Nfft0
-  freq<-seq(from=res, to=sr/2,by=res)/1000
-  SpecFull<- Mod(fft(WaveWin))^2
-  SpecWin<-SpecFull[1:(length(SpecFull)/2)]*2 #only keep real half of spectrum, but double the energy
+  X <- fft(WavePad)
+  #Two-sided PSD
+  PSD <- Mod(X)^2 / (sr * sum(win^2))
+ 
+  # Keep positive frequencies through Nyquist; exclude DC
+  idx <- 2:(Nfft/2 + 1)
+  PSD <- PSD[idx]
+
+  # Frequency vector, kHz
+  freq <- (1:(Nfft/2)) * sr/Nfft / 1000  # kHz
+  
+  # Convert to one-sided PSD.
+  # Double positive frequencies except Nyquist.
+  PSD[1:(length(PSD)-1)] <-
+    2 * PSD[1:(length(PSD)-1)]
   
   #Apply weights to PSD
-  PSDw<-WeightedSpec(freq,SpecWin)
+  PSDw<-WeightedSpec(freq,PSD)
  
   SignalSpec <- data.frame(freq=freq, PSDw)
   
