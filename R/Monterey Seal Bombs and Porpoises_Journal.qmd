@@ -220,7 +220,7 @@ When detected, explosions tended to occur in clusters over consecutive hours and
 ```{r}
 #| echo: false
 #| label: tbl-EXMetrics
-#| tbl-cap: "Descriptive statistics of explosion detections at each site, including days with recording effort (Effort Days), total explosions (N), explosion positive days (EPD), maximum number of explosions per day (Max~24h~) and per hour (Max~1h~), and percentage of explosions present during the night (% Night). The median values are shown for zero-to-peak sound pressure level (P~0-pk~, units=dB re 1 µPa), sound exposure level (L~E~, units=dB re 1 µPa^2^s), VHF-weighted sound exposure level (L~E,W~, units=dB re 1 µPa^2^s), peak frequency (f~pk~, units=Hz), and duration (Dur, units=milliseconds). Maximum values are shown in parentheses. Sites marked with =* recorded with a 30% duty cycle."
+#| tbl-cap: "Descriptive statistics of explosion detections at each site, including days with recording effort (Effort Days), total explosions (N), explosion positive days (EPD), maximum number of explosions per day (Max~24h~) and per hour (Max~1h~), and percentage of explosions present during the night (% Night). The median values are shown for zero-to-peak sound pressure level (P~0-pk~, units=dB re 1 µPa), sound exposure level (L~E~, units=dB re 1 µPa^2^s), VHF-weighted sound exposure level (L~E,W~, units=dB re 1 µPa^2^s), peak frequency (f~pk~, units=Hz), and duration (Dur, units=milliseconds). Sites marked with =* recorded with a 30% duty cycle."
 #| message: false
 #| warning: false
 
@@ -232,19 +232,31 @@ library(dplyr)
 library(magrittr)
 library(flextable)
 
-EXFiles<-dir(path=here('data','Explosion Parameters_2026-03-06'),
+EXFiles<-dir(path=here('data','Explosion Parameters_2026-09-23'),
              pattern="Explosions.rda",full.names = TRUE)
 
 EXDF<-data.frame()
 for(f in 1:length(EXFiles)){
   load(EXFiles[f])
-  DetDF$Site<- substr(EXFiles[f],(nchar(EXFiles[f])-18),(nchar(EXFiles[f])-17)) 
+  DetDF$Site<- substr(basename(EXFiles[f]),1,2) 
   EXDF<-rbind(EXDF,DetDF)
 }
 
-EXDF$hms<-with_tz(EXDF$hms,tz="America/Los_Angeles")
-EXDF$Hour<-hour(EXDF$hms)
-EXDF$Date<-as.Date(EXDF$hms)
+EXDF <- EXDF %>%
+  mutate(
+    # Extract YYYYMMDD_HHMMSS from filename
+    datetime_string = stringr::str_extract(
+      basename(file),
+      "\\d{8}_\\d{6}"),
+    
+    # Parse as local recording time
+    hms = as.POSIXct(
+      datetime_string,
+      format = "%Y%m%d_%H%M%S",
+      tz = "America/Los_Angeles"),
+    
+    Date = as.Date(hms),
+    Hour = hour(hms))
 
 #Retrieve sunrise and sunset SunTimes
 lat = 36.986333
@@ -268,35 +280,106 @@ for(d in 1:nrow(SunTimes)){
   EXDF$Diel[NightInd]<-'Night'
   
 }
-# EXDF$Diel<-as.factor(EXDF$Diel)
 
+# Import manually reviewed clipping/overload QC
+QCFiles <- dir(
+  path = here("data", "Explosion Parameters_2026-09-23", "Clipping QC"),
+  pattern = "_Reviewed\\.csv$",
+  full.names = TRUE
+)
+
+ClippingQC <- bind_rows(lapply(QCFiles, read.csv)) %>%
+  select(file, overload_label, review_notes)
+#Join the QC results to the explosion parameter data
+EXDF <- EXDF %>%
+  left_join(
+    ClippingQC %>%
+      select(file, overload_label),
+    by = "file")
+
+EXDF <- EXDF %>%
+  mutate(overload = overload_label == "clear overload")
+
+#Exclude overloaded files from statistical summary
+EXDF_metrics <- EXDF %>%
+  dplyr::filter(is.na(overload) | !overload)
 
 ####################
-Hourly<-EXDF %>%
-  group_by(Site,Date,Hour)%>%
-  summarise(HourCount=n(), cumSELhour = 10*log10(sum(10^(SELtime/10))))
-
-SELcumHour<-Hourly %>%
+# Total explosions and clipped/overloaded signals
+SiteCounts <- EXDF %>%
   group_by(Site) %>%
-  summarize(SELcumHour = paste0(round(median(cumSELhour)),'\n','(',round(max(cumSELhour)),')'))
+  summarise(
+    N = n(),
+    N_clipped = sum(overload %in% TRUE),
+    .groups = "drop"  ) %>%
+    mutate(N = if_else(
+        N_clipped > 0,
+        paste0(N, " (", N_clipped, ")"),
+        as.character(N)))
 
-Hourly<-Hourly %>%
+# Hourly explosion counts
+HourlyCounts <- EXDF %>%
+  group_by(Site, Date, Hour) %>%
+  summarise(
+    HourCount = n(),
+    .groups = "drop")
+
+Hourly <- HourlyCounts %>%
   group_by(Site) %>%
-  summarise(MPH = max(HourCount))
+  summarise(
+    MPH = max(HourCount),
+    .groups = "drop")
 
-Daily<-EXDF %>%
-  group_by(Site,Date) %>%
-  summarise(DayCount = n(),
-            cumSELday = 10*log10(sum(10^(SELtime/10))))
+# Daily explosion counts
+# Each row = one explosion-positive day at one site
+DailyCounts <- EXDF %>%
+  group_by(Site, Date) %>%
+  summarise(
+    DayCount = n(),
+    .groups = "drop")
 
-SELcumDay<-Daily %>%
+# Summarize explosion-positive days by SITE
+Daily <- DailyCounts %>%
   group_by(Site) %>%
-  summarize(SELcumDay = paste0(round(median(cumSELday)),'\n','(',round(max(cumSELday)),')'))
+  summarise(
+    TotalEX = sum(DayCount),
+    EPD = n(),
+    MaxPerDay = max(DayCount),
+    .groups = "drop")
 
-Daily<-Daily %>%
-  summarise(TotalEX = sum(DayCount),
-            EPD = length(which(DayCount>0)),
-            MaxPerDay=max(DayCount))
+# Number of clipped/overloaded signals
+ClippedCounts <- EXDF %>%
+  group_by(Site) %>%
+  summarise(
+    N_clipped = sum(overload %in% TRUE),
+    .groups = "drop")
+
+# Add clipped count to N display
+Daily <- Daily %>%
+  left_join(ClippedCounts, by = "Site") %>%
+  mutate(
+    TotalEX = if_else(
+      N_clipped > 0,
+      paste0(TotalEX, " (", N_clipped, ")"),
+      as.character(TotalEX))) %>%
+  select(-N_clipped)
+
+DielSummary <- EXDF %>%
+  group_by(Site) %>%
+  summarise(
+    PCT_Night = round(
+      100 * length(which(Diel == "Night")) / n()),
+    .groups = "drop")
+
+# #If cumulative SEL is considered in the future, calcuations should be based on explosions that don't show signs of clipping
+# #This will be a conservative  underestimate since clipping is not included
+# SELcumHour<-Hourly %>%
+#   group_by(Site) %>%
+#   summarize(SELcumHour = paste0(round(median(cumSELhour)),'\n','(',round(max(cumSELhour)),')'))
+# 
+# SELcumDay<-Daily %>%
+#   group_by(Site) %>%
+#   summarize(SELcumDay = paste0(round(median(cumSELday)),'\n','(',round(max(cumSELday)),')'))
 
 
 #Combine site data into a single dataframe
@@ -311,29 +394,47 @@ mutate(Date=as.Date(interval))%>%
 group_by(Site)%>%
 summarize(EffortDays=length(unique(Date)))
 
-#With new line
-Overall<-EXDF %>%
+# Occurrence-based metric: retain ALL explosions
+DielSummary <- EXDF %>%
+  group_by(Site) %>%
+  summarise(PCT_Night = round(100 * sum(Diel == "Night", na.rm = TRUE) /
+                        sum(!is.na(Diel))), .groups = "drop")
+
+# Acoustic/signal metrics: omit manually identified overloaded signals
+AcousticSummary <- EXDF_metrics %>%
   group_by(Site) %>%
   summarise(
-    PCT_Night=round(100*length(which(Diel=="Night"))/n()),
-    PeakdB = paste(round(median(PeakdB)),' (',round(max(PeakdB)),')',sep=""),
-    SEL    = paste(round(median(SELtime)),' (',round(max(SELtime)),')',sep=""),
-    SELhf  = paste(round(median(SELwHF)),' (', round(max(SELwHF)),')',sep=""),
-    Peak = paste(round(median(PeakFreq)),' (', round(max(PeakFreq)),')',sep=""),
-    Dur =  paste(1000*round(median(Dur95),3),' (', 1000*round(max(Dur95),3),')',sep=""))
+    PeakdB = paste(
+      round(median(PeakdB, na.rm = TRUE)),
+      " (", round(max(PeakdB, na.rm = TRUE)), ")", sep = ""
+    ),
+    SEL = paste(
+      round(median(SELtime, na.rm = TRUE)),
+      " (", round(max(SELtime, na.rm = TRUE)), ")", sep = ""
+    ),
+    SELhf = paste(
+      round(median(SELwHF, na.rm = TRUE)),
+      " (", round(max(SELwHF, na.rm = TRUE)), ")", sep = ""
+    ),
+    Peak = paste(
+      round(median(PeakFreq, na.rm = TRUE)),
+      " (", round(max(PeakFreq, na.rm = TRUE)), ")", sep = ""
+    ),
+    Dur = paste(
+      1000 * round(median(Dur95, na.rm = TRUE), 3),
+      " (", 1000 * round(max(Dur95, na.rm = TRUE), 3), ")", sep = ""
+    ),
+    .groups = "drop"
+  )
 
-FinalTable<-merge(Daily,Hourly,by="Site")
-FinalTable<-merge(FinalTable,Overall,by="Site")
-FinalTable<-merge(FinalTable,DF,by="Site")
-FinalTable$Site[2:3]<-paste0(FinalTable$Site[2:3],'*')
-FinalTable<-FinalTable%>%relocate(EffortDays,.after=Site)
+#Assemble the final table
 
-# FinalTable<-merge(FinalTable,SELcumHour,by="Site")
-# FinalTable<-merge(FinalTable,SELcumDay,by="Site")
-
-# FinalTable <-FinalTable  %>%
-  # relocate(SELcumHour,.after=SELhf) %>%
-  # relocate(SELcumDay,.after=SELcumHour)
+FinalTable <- Daily %>%
+  left_join(Hourly, by = "Site") %>%
+  left_join(DielSummary, by = "Site") %>%
+  left_join(AcousticSummary, by = "Site") %>%
+  left_join(DF, by = "Site") %>%
+  relocate(EffortDays, .after = Site)
 
 colHeaders <-c('Site','Effort Days','N','EPD','Max~24h~','Max~1h~','% Night','L~P,0-pk~','L~E~','L~E,W~','f~pk~','Dur')
 
@@ -371,7 +472,7 @@ The explosion detections were intense, broadband signals, with energy exceeding 
 
 \[Figure 3 near here\]
 
-**Figure 3.** Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. High frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.
+**Figure 3.** Mean spectrum (black line) and 95% confidence interval (gray shaded region) for all explosion detections. Very high frequency weighting is shown in blue. Dashed line indicates the noise spectrum 0.5 seconds prior to the explosion.
 
 Alt text: Frequency spectrum of explosion sounds showing mean sound levels (black line) with 95% confidence intervals (gray shading). A blue curve shows high-frequency weighting relevant to porpoise hearing, and a dashed line shows background noise before explosions. Explosion energy is highest at low frequencies and decreases with increasing frequency.
 

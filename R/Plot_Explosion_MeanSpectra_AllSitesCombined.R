@@ -2,13 +2,14 @@
 ###########################
 #Plot Mean Spectra of Explosions
 #Anne Simonis
-#13 April 2021
+#13 April 2021 updated 9/27/2026
 
 library(ggplot2)
 library(beepr)
 library(dplyr)
+library(here)
 
-setwd('G:/Analysis/Explosion Parameters/2021-12-09')
+setwd(here('data','Explosion Parameters_2026-09-23'))
 EXFiles<-dir(pattern="Spec.rda")
 
 for(f in 1:length(EXFiles)){
@@ -82,16 +83,16 @@ MeanSpec<-data.frame(freq=freqi,MeanSpec=SpecMean,Spec10=SpecPct[1,],
 minor_breaks <- rep(1:9, 5)*(10^rep(-0:4, each=9))
 breaks <- 10^(0:4)
 
-colors <- c("Unweighted" = "black", "HF-weighted" = "blue")
+colors <- c("Explosion" = "black", "VHF-weighted" = "blue","Noise" = "black")
 
 MeanSpec$freq<-MeanSpec$freq
-MeanSpecPlot<-ggplot(MeanSpec,aes(freq,MeanSpec))+geom_line()+
+MeanSpecPlot<-ggplot(MeanSpec,aes(freq,MeanSpec,color="Explosion"))+geom_line()+
   geom_ribbon(aes(ymin=Spec10,ymax=Spec90),linetype=0,alpha=0.1)+
-  geom_line(aes(freq,NoiseSpec,color="Unweighted"),linetype="dashed")+
-  geom_line(aes(freq,MeanSpecHF,color="HF-weighted"))+
+  geom_line(aes(freq,NoiseSpec,color="Noise"),linetype="dashed")+
+  geom_line(aes(freq,MeanSpecHF,color="VHF-weighted"))+
   geom_ribbon(aes(ymin=Spec10HF,ymax=Spec90HF),linetype=0,alpha=0.1,fill="blue")+
   scale_x_log10(breaks = breaks, minor_breaks = minor_breaks,limits=c(50,23000))+
-  scale_y_continuous(limits=c(80,225))+
+  scale_y_continuous(limits=c(0,150))+
   labs(x = 'Frequency (Hz)',
        y = expression(paste('Spectrum Level (dB re 1uPa'^2,'/Hz)',sep="")),
        color = "") +
@@ -99,7 +100,7 @@ MeanSpecPlot<-ggplot(MeanSpec,aes(freq,MeanSpec))+geom_line()+
   scale_color_manual(values = colors)
 
 
-ggsave('MeanSpec_wHFweighting.png',plot=MeanSpecPlot,device="png",
-       path='G:/Analysis/Plots/Seal Bombs/',width=6,height=5,units=c("in"),dpi=300)
+ggsave('MeanSpec_wHFweighting_2026Sep27.png',plot=MeanSpecPlot,device="png",
+       path=here('plots','explosion spectra'),width=6,height=5,units=c("in"),dpi=300)
 
 beep()

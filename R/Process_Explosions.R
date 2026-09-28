@@ -30,10 +30,10 @@ source(here('R', 'WeightedSpec.r'))
 #Site DP01,SB01,DP02,SB02,SC01 = 177
 #MA01,PP01 = 178
 
-Dep<-'SB01' #Deployment Name
-cal<-177   #Calibration value (dB) 
+Dep<-'PP' #Deployment Name
+cal<-178   #Calibration value (dB) 
 cal<-10^(cal/20) #convert to linear value
-EXDir<-here('data','example explosions') #Folder where explosion wav files are saved
+EXDir<-here('data','Explosions',Dep) #Folder where explosion wav files are saved
 
 DepFileName<-paste(Dep,'_Explosions.rda',sep="")
 DepFileSpecName<-paste(Dep,'_Explosions_Spec.rda',sep="")
@@ -46,7 +46,7 @@ wavFiles<-list.files(path=EXDir,pattern='wav',full.names=TRUE,recursive=TRUE)
 #Calculate suite of features for each explosion
 DetDF<-lapply(wavFiles, function(x){
   clip<-readWave(x)
-  bombParam<-bombCalcs(clip,winLen_sec=.1,bandpass_low_khz=.05,bandpass_high_khz=47,cal,PlotClip=FALSE)
+  bombParam<-bombCalcs(clip,winLen_sec=.1,bandpass_low_khz=.05,bandpass_high_khz=23,cal,PlotClip=FALSE)
   bombParam<-select(bombParam,-fmin_10dB, -fmax_10dB,-Q_10dB, -Q_3dB, -fmin_3dB, -fmax_3dB)
   bombParam$file<-basename(x)
   bombParam
@@ -58,7 +58,7 @@ DetDF$Detector<-'Energy Sum' #Name of Pamguard detector (can remove this if it's
 #Calculate Explosion Spectra, bandpass filter 20-47000 Hz
 specData<-lapply(wavFiles, function(x){
   clip<-readWave(x)
-  EXSpec<-bombSpec(clip,winLen_sec=1,cal,bandpass_low_khz=.020,bandpass_high_khz=47)
+  EXSpec<-bombSpec(clip,winLen_sec=1,cal,bandpass_low_khz=.020,bandpass_high_khz=23)
 })
 
 specNoise<-lapply(wavFiles, function(x){

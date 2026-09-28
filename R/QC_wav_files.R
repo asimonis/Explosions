@@ -12,18 +12,19 @@ library(here)
 #Site DP01,SB01,DP02,SB02,SC01 = 177
 #MA01,PP01 = 178
 
-full_scale_dB <- 177   
-
+full_scale_dB <- 178   
+Dep<-'PP' 
+  
 # Flag events within this many dB of full scale
 review_margin_dB <- 1
 
 # Directory containing WAV files for this deployment
-wav_dir <- here('data','Explosions')
+wav_dir <- here('data','Explosions',Dep)
 
 # Explosion parameter table for this deployment
 # Must include a filename column and PeakdB
-params <- read.csv(here('data','Explosion Parameters',"Explosion_parameters_2026-09-22.csv"))
-
+load(here('data','Explosion Parameters_2026-09-23',paste0(Dep,"_Explosions.rda")))
+params <- DetDF
 
 # ============================================================
 # 1. FLAG EVENTS BASED ON CALCULATED PEAK SPL
@@ -146,12 +147,12 @@ print(qc_flagged)
 
 write.csv(
   qc,
-  here('data','Explosion Parameters',"Explosion_QC.csv"),
+  here('data','Explosion Parameters_2026-09-23',paste0(Dep,"_Explosion_QC.csv")),
   row.names = FALSE
 )
 
 write.csv(
   qc_flagged,
-  here('data','Explosion Parameters',"Explosion_Clipping_QC.csv"),
+  here('data','Explosion Parameters_2026-09-23',paste0(Dep,"_Explosion_Clipping_QC.csv")),
   row.names = FALSE
 )

@@ -25,7 +25,7 @@ NoiseSpec<-function(clip,winLen_sec=.1,cal){
   WaveWinNoise <- win *  WaveNoise 
   
   #3. Zero-pad to Nfft0
-  Nfft0 <- as.numeric(nextn(length(WaveCal), 2))
+  Nfft <- as.numeric(nextn(length(WaveCal), 2))
   WavePadNoise <- c(
     WaveWinNoise,
     rep(0, Nfft - length(WaveWinNoise))

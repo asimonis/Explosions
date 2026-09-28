@@ -5,12 +5,12 @@ library(here)
 # ============================================================
 # USER SETTINGS
 # ============================================================
-
-base_dir <- here('data','Explosions') 
+Dep <- 'PP' 
+base_dir <- here('data','Explosions',Dep)
 
 # Read the table of flagged events
 qc_flagged <- read.csv(
-  here('data','Explosion Parameters',"Explosion_Clipping_QC.csv"),
+  here('data','Explosion Parameters_2026-09-23',paste0(Dep,"_Explosion_Clipping_QC.csv")),
   stringsAsFactors = FALSE
 )
 
@@ -23,13 +23,9 @@ filename_col <- "file"
 
 get_wav_path <- function(filename, base_dir) {
   
-  # Deployment prefix: DP, SB, SC
-  deployment <- substr(filename, 1, 2)
-  
-  wav_path <- file.path(
+   wav_path <- file.path(
     base_dir,
-    deployment,
-    filename
+     filename
   )
   
   wav_path
@@ -203,11 +199,11 @@ for (i in seq_len(nrow(qc_flagged))) {
 
 write.csv(
   qc_flagged,
-  "Explosion_Clipping_QC_Reviewed.csv",
+  paste0(Dep,"_Explosion_Clipping_QC_Reviewed.csv"),
   row.names = FALSE
 )
 
 cat(
   "\nReview results saved to:",
-  "Explosion_Clipping_QC_Reviewed.csv\n"
+  paste0(Dep,"_Explosion_Clipping_QC_Reviewed.csv\n")
 )
